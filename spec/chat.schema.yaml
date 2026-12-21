@@ -1,0 +1,1113 @@
+info:
+  title: justice-chat-ws-service
+  version: 2.0.0
+swagger: "2.0"
+x-skip-types: false
+x-wire-format: jsonrpc
+x-ws-url: /chat/
+# Chat v2 WebSocket — JSON-RPC 2.0 over WebSocket
+#
+# Framing: each outbound server message is wrapped whole as <start><json><end>, using the marker
+# values the client sent (e.g. CaSr / CaEd); the values are not fixed and the server does not
+# fragment. If the headers are absent the message is not wrapped. Markers may also be supplied
+# as query parameters. Inbound client messages are plain JSON, not unwrapped.
+#   X-Ab-RpcEnvelopeStart: CaSr
+#   X-Ab-RpcEnvelopeEnd:   CaEd
+#   X-Ab-ChatSessionID:    <sessionId>
+#
+# Request wire format (params is required even when empty — send "params":{}; a missing
+# params key yields -32700 with an empty id):
+#   {"jsonrpc":"2.0","id":"<str>","method":"<ChatMessageMethod>","params":{...}}
+#
+# Response wire format (method echoes the REQUEST method; there is no "...Response" method):
+#   {"jsonrpc":"2.0","id":"<str>","method":"<ChatMessageMethod>","result":{...},"error":{...}}
+#
+# Encoding: messages are protojson. int64 fields (processed, createdAt, updatedAt, expiredAt,
+# error.code, ...) are JSON strings (e.g. "123"). Zero/empty values are omitted, so every
+# field is effectively optional. All timestamps are Unix seconds.
+#
+# Server event (notification) wire format — no "id" field:
+#   {"jsonrpc":"2.0","method":"<event*>","params":{...}}
+#
+# Errors: -32700 parse error (also returned for a missing/nil params object), -32600 invalid
+# request (also rate limiting: "request rejected: too many requests"), -32601 method not found,
+# -32603 internal, -32011 forbidden action, -32012 refresh token invalid, -32020..-32023 DB
+# query/insert/update/delete. -32602 is never used.
+# WebSocket close codes: 4000, 4020-4022, 4040-4042, 4060, 4099.
+#
+# Not yet modeled here (exist in backend): requests actionUpdateTopic, actionAddUserToTopic,
+# actionRemoveUserFromTopic, actionQueryPublicGroupTopic, actionSyncSystemMessage,
+# actionDisconnect.
+#
+# Auth: Authorization: Bearer <token> header on WS upgrade (set by base AccelByteWebsocketApi)
+#
+# x-wire-key on each model is the ChatMessageMethod enum value on the wire.
+
+definitions:
+  # ── Lifecycle ────────────────────────────────────────────────────────────────
+
+  refreshTokenRequest:
+    description: >
+      Send a new access token mid-session (after token refresh) without reconnecting.
+    properties:
+      token:
+        type: string
+    required:
+    - token
+    type: object
+    x-tag: Lifecycle
+    x-type: request
+    x-pair: refreshTokenResponse
+    x-wire-key: actionRefreshToken
+
+  refreshTokenResponse:
+    properties:
+      code:
+        type: integer
+        description: Always 0; omitted on the wire, so the result is usually the empty object.
+    type: object
+    x-pair: refreshTokenRequest
+    x-tag: Lifecycle
+    x-type: response
+    x-wire-key: actionRefreshToken
+
+  # ── User config ──────────────────────────────────────────────────────────────
+
+  getUserConfigRequest:
+    description: Retrieve the calling user's chat configuration (e.g. profanity filter toggle).
+    type: object
+    x-tag: Config
+    x-type: request
+    x-pair: getUserConfigResponse
+    x-wire-key: actionGetUserConfig
+
+  getUserConfigResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      config:
+        type: object
+        additionalProperties: true
+        description: >
+          UserChatConfiguration object. Key: profanityDisabled (bool).
+    type: object
+    x-pair: getUserConfigRequest
+    x-tag: Config
+    x-type: response
+    x-wire-key: actionGetUserConfig
+
+  setUserConfigRequest:
+    description: Update the calling user's chat configuration.
+    properties:
+      config:
+        type: object
+        additionalProperties: true
+        description: >
+          UserChatConfiguration object. Key: profanityDisabled (bool).
+    required:
+    - config
+    type: object
+    x-tag: Config
+    x-type: request
+    x-pair: setUserConfigResponse
+    x-wire-key: actionSetUserConfig
+
+  setUserConfigResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+    type: object
+    x-pair: setUserConfigRequest
+    x-tag: Config
+    x-type: response
+    x-wire-key: actionSetUserConfig
+
+  # ── Topic management ─────────────────────────────────────────────────────────
+
+  createTopicRequest:
+    description: >
+      Create a new personal (DM) or group topic.
+      type must be "PERSONAL" or "GROUP" (uppercase).
+    properties:
+      namespace:
+        type: string
+      type:
+        type: string
+        description: PERSONAL or GROUP
+      name:
+        type: string
+        description: Group name (GROUP topics only).
+      members:
+        type: array
+        items:
+          type: string
+        description: User IDs of all members including the caller.
+      admins:
+        type: array
+        items:
+          type: string
+        description: User IDs of admin/moderator members (GROUP only).
+      isJoinable:
+        type: boolean
+      isChannel:
+        type: boolean  # BE-IGNORES: backend hardcodes IsChannel=false
+      shardLimit:
+        type: integer  # BE-IGNORES: backend hardcodes shardLimit=0
+    required:
+    - namespace  # BE-DEFAULTS: backend fills it from the token when empty, so not really required
+    - type  # BE-UNVERIFIED: handler does not obviously check this; PERSONAL needs exactly 2 members
+    - members  # BE-UNVERIFIED: not checked as required in the handler
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: createTopicResponse
+    x-wire-key: actionCreateTopic
+
+  createTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+        description: Unix seconds timestamp.
+      topicId:
+        type: string
+    type: object
+    x-pair: createTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionCreateTopic
+
+  joinTopicRequest:
+    description: Join an existing joinable topic.
+    properties:
+      topicId:
+        type: string
+    required:
+    - topicId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: joinTopicResponse
+    x-wire-key: actionJoinTopic
+
+  joinTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      topicId:
+        type: string
+    type: object
+    x-pair: joinTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionJoinTopic
+
+  quitTopicRequest:
+    description: Leave a topic. The caller is removed from the member list.
+    properties:
+      topicId:
+        type: string
+    required:
+    - topicId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: quitTopicResponse
+    x-wire-key: actionQuitTopic
+
+  quitTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      topicId:
+        type: string
+    type: object
+    x-pair: quitTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionQuitTopic
+
+  deleteTopicRequest:
+    description: Delete a topic (admin only).
+    properties:
+      topicId:
+        type: string
+    required:
+    - topicId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: deleteTopicResponse
+    x-wire-key: actionDeleteTopic
+
+  deleteTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      topicId:
+        type: string
+    type: object
+    x-pair: deleteTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionDeleteTopic
+
+  queryGroupTopicRequest:
+    description: List group topics the user belongs to, filtered by keyword.
+    properties:
+      namespace:
+        type: string
+      keyword:
+        type: string
+      offset:
+        type: integer
+      limit:
+        type: integer
+    required:
+    - namespace
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: queryGroupTopicResponse
+    x-wire-key: actionQueryGroupTopic
+
+  queryGroupTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+    type: object
+    x-pair: queryGroupTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionQueryGroupTopic
+
+  queryPersonalTopicRequest:
+    description: List personal (DM) topics the user belongs to, filtered by keyword.
+    properties:
+      namespace:
+        type: string
+      keyword:
+        type: string
+      offset:
+        type: integer
+      limit:
+        type: integer
+    required:
+    - namespace
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: queryPersonalTopicResponse
+    x-wire-key: actionQueryPersonalTopic
+
+  queryPersonalTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+    type: object
+    x-pair: queryPersonalTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionQueryPersonalTopic
+
+  queryTopicRequest:
+    description: List all topics (personal + group) the user belongs to, filtered by keyword.
+    properties:
+      namespace:
+        type: string
+      keyword:
+        type: string
+      offset:
+        type: integer
+      limit:
+        type: integer
+    required:
+    - namespace
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: queryTopicResponse
+    x-wire-key: actionQueryTopic
+
+  queryTopicResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+    type: object
+    x-pair: queryTopicRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionQueryTopic
+
+  queryTopicByIdRequest:
+    description: Get details of a specific topic by ID.
+    properties:
+      topicId:
+        type: string
+    required:
+    - topicId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: queryTopicByIdResponse
+    x-wire-key: actionQueryTopicById
+
+  queryTopicByIdResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      data:
+        type: object
+        additionalProperties: true
+    type: object
+    x-pair: queryTopicByIdRequest
+    x-tag: Topic
+    x-type: response
+    x-wire-key: actionQueryTopicById
+
+  # ── Messaging ────────────────────────────────────────────────────────────────
+
+  sendChatRequest:
+    description: Send a chat message to a topic.
+    properties:
+      topicId:
+        type: string
+      message:
+        type: string
+      metadata:
+        type: object
+        additionalProperties: true
+    required:
+    - topicId
+    - message
+    type: object
+    x-tag: Chat
+    x-type: request
+    x-pair: sendChatResponse
+    x-wire-key: sendChat
+
+  sendChatResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+        description: Unix seconds timestamp.
+      topicId:
+        type: string
+      chatId:
+        type: string
+      metadata:
+        type: object
+        additionalProperties: true
+    type: object
+    x-pair: sendChatRequest
+    x-tag: Chat
+    x-type: response
+    x-wire-key: sendChat
+
+  queryChatRequest:
+    description: Fetch historical messages from a topic (paginated via lastChatCreatedAt cursor).
+    properties:
+      topicId:
+        type: string
+      limit:
+        type: integer
+      lastChatCreatedAt:
+        type: integer
+        format: int64
+        description: Unix seconds cursor — return messages before this timestamp.
+    required:
+    - topicId
+    type: object
+    x-tag: Chat
+    x-type: request
+    x-pair: queryChatResponse
+    x-wire-key: queryChat
+
+  queryChatResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+    type: object
+    x-pair: queryChatRequest
+    x-tag: Chat
+    x-type: response
+    x-wire-key: queryChat
+
+  readChatRequest:
+    description: Mark specific messages as read by their chat IDs.
+    properties:
+      chatIds:
+        type: array
+        items:
+          type: string
+    required:
+    - chatIds
+    type: object
+    x-tag: Chat
+    x-type: request
+    x-pair: readChatResponse
+    x-wire-key: readChat
+
+  readChatResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+    type: object
+    x-pair: readChatRequest
+    x-tag: Chat
+    x-type: response
+    x-wire-key: readChat
+
+  # ── Block / unblock ──────────────────────────────────────────────────────────
+
+  blockUserRequest:
+    description: Block a user — blocked users' messages will not appear.
+    properties:
+      userId:
+        type: string
+    required:
+    - userId
+    type: object
+    x-tag: Moderation
+    x-type: request
+    x-pair: blockUserResponse
+    x-wire-key: actionBlockUser
+
+  blockUserResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      userId:
+        type: string
+    type: object
+    x-pair: blockUserRequest
+    x-tag: Moderation
+    x-type: response
+    x-wire-key: actionBlockUser
+
+  unblockUserRequest:
+    description: Unblock a previously blocked user.
+    properties:
+      userId:
+        type: string
+    required:
+    - userId
+    type: object
+    x-tag: Moderation
+    x-type: request
+    x-pair: unblockUserResponse
+    x-wire-key: actionUnblockUser
+
+  unblockUserResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+      userId:
+        type: string
+    type: object
+    x-pair: unblockUserRequest
+    x-tag: Moderation
+    x-type: response
+    x-wire-key: actionUnblockUser
+
+  # ── System messages (inbox) ──────────────────────────────────────────────────
+
+  querySystemMessageRequest:
+    description: Query system messages from the user's inbox.
+    properties:
+      unreadOnly:
+        type: boolean
+      startCreatedAt:
+        type: integer
+        format: int64
+      endCreatedAt:
+        type: integer
+        format: int64
+      category:
+        type: string
+      offset:
+        type: integer
+      limit:
+        type: integer
+    type: object
+    x-tag: SystemMessage
+    x-type: request
+    x-pair: querySystemMessageResponse
+    x-wire-key: actionQuerySystemMessage
+
+  querySystemMessageResponse:
+    properties:
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+    type: object
+    x-pair: querySystemMessageRequest
+    x-tag: SystemMessage
+    x-type: response
+    x-wire-key: actionQuerySystemMessage
+
+  updateSystemMessagesRequest:
+    description: Mark system messages as read or set keep flag.
+    properties:
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+        description: Array of {id, read, keep} action objects.
+    required:
+    - data
+    type: object
+    x-tag: SystemMessage
+    x-type: request
+    x-pair: updateSystemMessagesResponse
+    x-wire-key: actionUpdateSystemMessages
+
+  updateSystemMessagesResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+    type: object
+    x-pair: updateSystemMessagesRequest
+    x-tag: SystemMessage
+    x-type: response
+    x-wire-key: actionUpdateSystemMessages
+
+  deleteSystemMessagesRequest:
+    description: Permanently delete system messages from the user's inbox.
+    properties:
+      messageIds:
+        type: array
+        items:
+          type: string
+    required:
+    - messageIds
+    type: object
+    x-tag: SystemMessage
+    x-type: request
+    x-pair: deleteSystemMessagesResponse
+    x-wire-key: actionDeleteSystemMessages
+
+  deleteSystemMessagesResponse:
+    properties:
+      processed:
+        type: integer
+        format: int64
+    type: object
+    x-pair: deleteSystemMessagesRequest
+    x-tag: SystemMessage
+    x-type: response
+    x-wire-key: actionDeleteSystemMessages
+
+  getSystemMessageStatsRequest:
+    description: Get unread system message count and oldest unread timestamp.
+    type: object
+    x-tag: SystemMessage
+    x-type: request
+    x-pair: getSystemMessageStatsResponse
+    x-wire-key: actionGetSystemMessageStats
+
+  getSystemMessageStatsResponse:
+    properties:
+      oldestUnread:
+        type: integer
+        format: int64
+        description: Unix seconds timestamp of oldest unread message.
+      unread:
+        type: integer
+        description: Total unread count.
+    type: object
+    x-pair: getSystemMessageStatsRequest
+    x-tag: SystemMessage
+    x-type: response
+    x-wire-key: actionGetSystemMessageStats
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  updateTopicRequest:
+    description: Update a topic name and joinable flag.
+    properties:
+      topicId:
+        type: string
+      name:
+        type: string
+      isJoinable:
+        type: boolean
+    required:
+    - topicId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: updateTopicResponse
+    x-wire-key: actionUpdateTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  updateTopicResponse:
+    description: Update topic result.
+    properties:
+      processed:
+        type: integer
+        format: int64
+      topicId:
+        type: string
+    type: object
+    x-tag: Topic
+    x-type: response
+    x-pair: updateTopicRequest
+    x-wire-key: actionUpdateTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  addUserToTopicRequest:
+    description: Add a user to a topic.
+    properties:
+      topicId:
+        type: string
+      userId:
+        type: string
+    required:
+    - topicId
+    - userId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: addUserToTopicResponse
+    x-wire-key: actionAddUserToTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  addUserToTopicResponse:
+    description: Add user result.
+    properties:
+      processed:
+        type: integer
+        format: int64
+      topicId:
+        type: string
+      userId:
+        type: string
+    type: object
+    x-tag: Topic
+    x-type: response
+    x-pair: addUserToTopicRequest
+    x-wire-key: actionAddUserToTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  removeUserFromTopicRequest:
+    description: Remove a user from a topic.
+    properties:
+      topicId:
+        type: string
+      userId:
+        type: string
+    required:
+    - topicId
+    - userId
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: removeUserFromTopicResponse
+    x-wire-key: actionRemoveUserFromTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  removeUserFromTopicResponse:
+    description: Remove user result.
+    properties:
+      processed:
+        type: integer
+        format: int64
+      topicId:
+        type: string
+      userId:
+        type: string
+    type: object
+    x-tag: Topic
+    x-type: response
+    x-pair: removeUserFromTopicRequest
+    x-wire-key: actionRemoveUserFromTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  queryPublicGroupTopicRequest:
+    description: Search public group topics by keyword (paginated).
+    properties:
+      namespace:
+        type: string
+      keyword:
+        type: string
+      offset:
+        type: integer
+        format: int64
+      limit:
+        type: integer
+        format: int64
+    type: object
+    x-tag: Topic
+    x-type: request
+    x-pair: queryPublicGroupTopicResponse
+    x-wire-key: actionQueryPublicGroupTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  queryPublicGroupTopicResponse:
+    description: 'Public group topics. Each data item has topicId, name and numberOfMembers (int64).'
+    properties:
+      processed:
+        type: integer
+        format: int64
+      data:
+        type: array
+        items:
+          type: object
+          additionalProperties: true
+    type: object
+    x-tag: Topic
+    x-type: response
+    x-pair: queryPublicGroupTopicRequest
+    x-wire-key: actionQueryPublicGroupTopic
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  syncSystemMessageRequest:
+    description: Ask the server to sync system messages (send params:{}).
+    type: object
+    x-tag: SystemMessage
+    x-type: request
+    x-pair: syncSystemMessageResponse
+    x-wire-key: actionSyncSystemMessage
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  syncSystemMessageResponse:
+    description: Sync system message result.
+    properties:
+      processed:
+        type: integer
+        format: int64
+    type: object
+    x-tag: SystemMessage
+    x-type: response
+    x-pair: syncSystemMessageRequest
+    x-wire-key: actionSyncSystemMessage
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  disconnectRequest:
+    description: Ask the server to close the connection (send params:{}).
+    type: object
+    x-tag: Lifecycle
+    x-type: request
+    x-pair: disconnectResponse
+    x-wire-key: actionDisconnect
+
+  # BE-ONLY: exists in justice-chat-service but was missing from this spec; generator owner to decide.
+  disconnectResponse:
+    description: Disconnect acknowledgement (empty result).
+    type: object
+    x-tag: Lifecycle
+    x-type: response
+    x-pair: disconnectRequest
+    x-wire-key: actionDisconnect
+
+  # ── Server-pushed events (method = event*, no "id") ─────────────────────────
+
+  connectedNotif:
+    description: >
+      Server confirms the WS session is established and returns the assigned sessionId.
+      method: "eventConnected"
+    properties:
+      sessionId:
+        type: string
+    type: object
+    x-tag: Lifecycle
+    x-type: notification
+    x-wire-key: eventConnected
+
+  disconnectedNotif:
+    description: >
+      Synthesised locally when the WS connection closes.
+      method: "eventDisconnected"
+    type: object
+    x-tag: Lifecycle
+    x-type: notification
+    x-wire-key: eventDisconnected
+
+  addedToTopicNotif:
+    description: >
+      Server notifies user they have been added to a topic.
+      method: "eventAddedToTopic"
+    properties:
+      type:
+        type: string
+        description: PERSONAL or GROUP
+      name:
+        type: string
+      topicId:
+        type: string
+      senderId:
+        type: string
+      isChannel:
+        type: boolean
+    type: object
+    x-tag: Topic
+    x-type: notification
+    x-wire-key: eventAddedToTopic
+
+  removedFromTopicNotif:
+    description: >
+      Server notifies user they have been removed from a topic.
+      method: "eventRemovedFromTopic"
+    properties:
+      type:
+        type: string
+      name:
+        type: string
+      topicId:
+        type: string
+      senderId:
+        type: string
+      isChannel:
+        type: boolean
+    type: object
+    x-tag: Topic
+    x-type: notification
+    x-wire-key: eventRemovedFromTopic
+
+  topicDeletedNotif:
+    description: >
+      Server notifies topic members that the topic was deleted.
+      method: "eventTopicDeleted"
+    properties:
+      name:
+        type: string
+      topicId:
+        type: string
+      senderId:
+        type: string
+    type: object
+    x-tag: Topic
+    x-type: notification
+    x-wire-key: eventTopicDeleted
+
+  newChatNotif:
+    description: >
+      Server pushes a new incoming chat message to all topic members.
+      method: "eventNewChat"
+    properties:
+      chatId:
+        type: string
+      message:
+        type: string
+      topicId:
+        type: string
+      from:
+        type: string
+      createdAt:
+        type: integer
+        format: int64
+        description: Unix seconds timestamp.
+    type: object
+    x-tag: Chat
+    x-type: notification
+    x-wire-key: eventNewChat
+
+  readChatNotif:
+    description: >
+      Server notifies topic members that messages have been marked as read.
+      method: "eventReadChat"
+      Wire: params = { "readChat": [ { topicId, chatIds[] } ] }
+    properties:
+      readChat:
+        type: array
+        items:
+          type: object
+          properties:
+            topicId:
+              type: string
+            chatIds:
+              type: array
+              items:
+                type: string
+    type: object
+    x-tag: Chat
+    x-type: notification
+    x-wire-key: eventReadChat
+
+  banChatNotif:
+    description: >
+      Server notifies the user their chat ban state changed (enable=true when banned).
+      method: "eventBanChat". Backend never sends eventUserBanned.
+    properties:
+      userId:
+        type: string
+      namespace:
+        type: string
+      ban:
+        type: string
+      endDate:
+        type: string
+      reason:
+        type: string
+      enable:
+        type: boolean
+    type: object
+    x-tag: Moderation
+    x-type: notification
+    x-wire-key: eventBanChat
+
+  unbanChatNotif:
+    description: >
+      Server notifies the user their chat ban was lifted. method: "eventUnbanChat".
+    properties:
+      userId:
+        type: string
+      namespace:
+        type: string
+      ban:
+        type: string
+      endDate:
+        type: string
+      reason:
+        type: string
+      enable:
+        type: boolean
+    type: object
+    x-tag: Moderation
+    x-type: notification
+    x-wire-key: eventUnbanChat
+
+  topicBanChatNotif:
+    description: >
+      Server notifies the user they were banned from a single topic. method: "eventTopicBanChat".
+    properties:
+      userId:
+        type: string
+      topicId:
+        type: string
+      enable:
+        type: boolean
+    type: object
+    x-tag: Moderation
+    x-type: notification
+    x-wire-key: eventTopicBanChat
+
+  topicUnbanChatNotif:
+    description: >
+      Server notifies the user their topic ban was lifted. method: "eventTopicUnbanChat".
+    properties:
+      userId:
+        type: string
+      topicId:
+        type: string
+      enable:
+        type: boolean
+    type: object
+    x-tag: Moderation
+    x-type: notification
+    x-wire-key: eventTopicUnbanChat
+
+  topicUpdatedNotif:
+    description: >
+      Server notifies topic members the topic was updated. method: "eventTopicUpdated".
+    properties:
+      name:
+        type: string
+      topicId:
+        type: string
+      senderId:
+        type: string
+    type: object
+    x-tag: Topic
+    x-type: notification
+    x-wire-key: eventTopicUpdated
+
+  userMutedNotif:
+    description: >
+      Server notifies the user they have been muted in a group topic.
+      method: "eventUserMuted"
+    properties:
+      topicId:
+        type: string
+      remainingTime:
+        type: integer
+      expiredAt:
+        type: integer
+        format: int64
+    type: object
+    x-tag: Moderation
+    x-type: notification
+    x-wire-key: eventUserMuted
+
+  userUnmutedNotif:
+    description: >
+      Server notifies the user their mute has been lifted.
+      method: "eventUserUnmuted"
+    properties:
+      topicId:
+        type: string
+    type: object
+    x-tag: Moderation
+    x-type: notification
+    x-wire-key: eventUserUnmuted
+
+  newSystemMessageNotif:
+    description: >
+      Server pushes a new inbox system message to the user.
+      method: "eventNewSystemMessage"
+    properties:
+      messageId:
+        type: string
+      category:
+        type: string
+      message:
+        type: string
+        description: JSON-encoded SystemMessageNotifMessage {title, body, gift}.
+      createdAt:
+        type: integer
+        format: int64
+      expiredAt:
+        type: integer
+        format: int64
+    type: object
+    x-tag: SystemMessage
+    x-type: notification
+    x-wire-key: eventNewSystemMessage
+
+  serverShutdownNotif:
+    description: >
+      Server signals it is shutting down — client should reconnect after a brief delay.
+      method: "eventServerShutdown"
+      Delivered as a WebSocket close frame (code 4000, payload truncated to 123 bytes), not as a text message.
+    type: object
+    x-tag: Lifecycle
+    x-type: notification
+    x-wire-key: eventServerShutdown

@@ -31,7 +31,7 @@
   "paths": {
     "/game-telemetry/v1/admin/namespaces": {
       "get": {
-        "description": "This endpoint requires valid JWT token and telemetry permission\nThis endpoint retrieves namespace list",
+        "description": "Retrieves the list of game telemetry namespaces available to the caller.",
         "operationId": "get_namespaces_game_telemetry_v1_admin_namespaces_get",
         "parameters": [],
         "produces": [
@@ -45,7 +45,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
@@ -59,7 +59,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Namespaces",
+        "summary": "Retrieves all game telemetry namespaces available to the caller",
         "tags": [
           "telemetry"
         ],
@@ -70,31 +70,34 @@
               "ADMIN:NAMESPACE:*:TELEMETRY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gametelemetry/admin/namespaces/v1/list"
       }
     },
     "/game-telemetry/v1/admin/namespaces/{namespace}/events": {
       "get": {
-        "description": "This endpoint requires valid JWT token and telemetry permission\nThis endpoint retrieves event list",
+        "description": "Retrieves the paginated list of telemetry events recorded under the specified namespace. Results sort by event timestamp and support offset/limit pagination.",
         "operationId": "get_events_game_telemetry_v1_admin_namespaces__namespace__events_get",
         "parameters": [
           {
-            "description": "Start time of data to be queried. Default: Current time in UTC minus 1 day.",
+            "description": "Start of the time window to query. Defaults to one day before the current UTC time.",
             "in": "query",
             "name": "startTime",
             "required": false,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
-            "description": "End time of data to be queried. Default: Current time in UTC.",
+            "description": "End of the time window to query. Defaults to the current UTC time.",
             "in": "query",
             "name": "endTime",
             "required": false,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "default": 0,
-            "description": "Offset of response data number.",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
             "required": false,
@@ -102,32 +105,35 @@
           },
           {
             "default": 100,
-            "description": "Limit of response data number.",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
             "required": false,
             "type": "integer"
           },
           {
-            "description": "Game telemetry UserId.",
+            "description": "AccelByte user ID",
             "in": "query",
             "name": "userId",
             "required": false,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
             "description": "Game telemetry FlightId.",
             "in": "query",
             "name": "flightId",
             "required": false,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
             "description": "Game telemetry EventId.",
             "in": "query",
             "name": "eventId",
             "required": false,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
             "description": "Game telemetry EventName.",
@@ -137,7 +143,7 @@
             "type": "string"
           },
           {
-            "description": "Game telemetry payload to be query. Format: [foo].[bar]:[keyword]. e.g: player.username:tom*",
+            "description": "Event data field to filter by. Format: [object].[field]:[keyword], for example player.username:tom*.",
             "in": "query",
             "name": "eventPayload",
             "required": false,
@@ -154,7 +160,9 @@
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
           }
         ],
         "produces": [
@@ -168,13 +176,13 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Request validation failed",
             "schema": {
               "$ref": "#/definitions/HTTPValidationError"
             }
@@ -188,7 +196,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Events",
+        "summary": "Retrieves telemetry events for a namespace",
         "tags": [
           "telemetry"
         ],
@@ -199,7 +207,8 @@
               "ADMIN:NAMESPACE:{namespace}:TELEMETRY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gametelemetry/admin/events/v1/search"
       }
     },
     "/game-telemetry/v1/protected/events": {
@@ -207,7 +216,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint requires valid JWT token.\nThis endpoint does not require permission.\n\nThis endpoint send events into designated streaming pipeline and each request can contain single or multiple events.\n\u0026lt;p\u0026gt; Format of the event:\n\n- **EventNamespace (required)**: Namespace of the relevant game with domain name format.\n                \u0026lt;p\u0026gt; Only accept input with valid characters. Allowed characters: \u0026lt;b\u0026gt;Aa-Zz0-9_.-\u0026lt;/b\u0026gt; \u0026lt;p\u0026gt;\n                \u0026lt;p\u0026gt; It is encouraged to use alphanumeric only characters. \u0026lt;b\u0026gt;_.-\u0026lt;/b\u0026gt; will be deprecated soon \u0026lt;p\u0026gt;\n                \u0026lt;p\u0026gt; Example: accelbyte \u0026lt;/p\u0026gt;\n\n- **EventName (required)**: Name of the event.\n                \u0026lt;p\u0026gt; Only accept input with valid characters. Allowed characters: \u0026lt;b\u0026gt;Aa-Zz0-9_.-\u0026lt;/b\u0026gt; \u0026lt;p\u0026gt;\n                \u0026lt;p\u0026gt; It is encouraged to use alphanumeric only characters. \u0026lt;b\u0026gt;_.-\u0026lt;/b\u0026gt; will be deprecated soon \u0026lt;p\u0026gt;\n                \u0026lt;p\u0026gt; Example: player_killed, mission_accomplished \u0026lt;/p\u0026gt;\n\n- **Payload (required)**: An arbitrary json with the payload of the said event.\n                \u0026lt;p\u0026gt; Default maximum payload size is \u0026lt;b\u0026gt;1MB\u0026lt;/b\u0026gt; \u0026lt;p\u0026gt;\n\n- **ClientTimestamp (optional)**: Timestamp of the event captured by the client SDK.\n\n- **DeviceType (optional)**: The device type of the user.",
+        "description": "Sends one or more telemetry events to the streaming pipeline. Each request may include a single event or a batch.\n\nFormat of each event:\n\n- **EventNamespace (required)**: Namespace of the relevant game in domain name format. Allowed characters: Aa-Zz0-9_.-\n\n- **EventName (required)**: Name of the event. Allowed characters: Aa-Zz0-9_.-\n\n- **Payload (required)**: Arbitrary JSON object attached to the event. Maximum size: 1 MB.\n\n- **ClientTimestamp (optional)**: Timestamp recorded by the client SDK.\n\n- **DeviceType (optional)**: Device type of the submitting user..",
         "operationId": "protected_save_events_game_telemetry_v1_protected_events_post",
         "parameters": [
           {
@@ -219,7 +228,8 @@
                 "$ref": "#/definitions/TelemetryBody"
               },
               "type": "array"
-            }
+            },
+            "description": "One or more telemetry events to record."
           },
           {
             "in": "header",
@@ -231,7 +241,8 @@
             ],
             "x-required": [
               "access_token"
-            ]
+            ],
+            "description": "Session cookie containing the access token."
           }
         ],
         "produces": [
@@ -242,13 +253,13 @@
             "description": "Successful Response"
           },
           "422": {
-            "description": "Unable to process request",
+            "description": "Request validation failed",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
@@ -268,24 +279,26 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Protected Save Events",
+        "summary": "Saves telemetry events to the streaming pipeline",
         "tags": [
           "Gametelemetry Operations"
         ],
         "x-errorCodes": {},
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gametelemetry/public/events/v1/save"
       }
     },
     "/game-telemetry/v1/protected/steamIds/{steamId}/playtime": {
       "get": {
-        "description": "This endpoint requires valid JWT token.\nThis endpoint does not require permission.\n\nThis endpoint retrieves player\u0026#39;s total playtime in Steam for a specific game (AppId) and store them in service\u0026#39;s cache.\n\nPlayers\u0026#39; Steam account must be set into public to enable the service fetch their total playtime data.",
+        "description": "Retrieves the player's total Steam playtime for a specific game (AppId) and caches the result. The player's Steam account must be public for the service to access their playtime data.",
         "operationId": "protected_get_playtime_game_telemetry_v1_protected_steamIds__steamId__playtime_get",
         "parameters": [
           {
             "in": "path",
             "name": "steamId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Steam account ID of the player."
           },
           {
             "in": "header",
@@ -297,7 +310,8 @@
             ],
             "x-required": [
               "access_token"
-            ]
+            ],
+            "description": "Session cookie containing the access token."
           }
         ],
         "produces": [
@@ -311,19 +325,19 @@
             }
           },
           "404": {
-            "description": "User not found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
           },
           "422": {
-            "description": "Unable to process request",
+            "description": "Request validation failed",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
@@ -337,30 +351,33 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Protected Get Playtime",
+        "summary": "Retrieves a player's total Steam playtime for a specific game",
         "tags": [
           "Gametelemetry Operations"
         ],
         "x-errorCodes": {},
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gametelemetry/public/steam-playtime/v1/get"
       }
     },
     "/game-telemetry/v1/protected/steamIds/{steamId}/playtime/{playtime}": {
       "put": {
-        "description": "This endpoint requires valid JWT token.\nThis endpoint does not require permission.\n\nThis endpoint update player\u0026#39;s total playtime in a specific game (AppId) from service\u0026#39;s cache.",
+        "description": "Updates the player's total Steam playtime in the cache for a specific game (AppId).",
         "operationId": "protected_update_playtime_game_telemetry_v1_protected_steamIds__steamId__playtime__playtime__put",
         "parameters": [
           {
             "in": "path",
             "name": "steamId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Steam account ID of the player."
           },
           {
             "in": "path",
             "name": "playtime",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Total playtime value to set, in minutes."
           },
           {
             "in": "header",
@@ -372,7 +389,8 @@
             ],
             "x-required": [
               "access_token"
-            ]
+            ],
+            "description": "Session cookie containing the access token."
           }
         ],
         "produces": [
@@ -386,19 +404,19 @@
             }
           },
           "404": {
-            "description": "User not found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
           },
           "422": {
-            "description": "Unable to process request",
+            "description": "Request validation failed",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/BaseErrorResponse"
             }
@@ -412,12 +430,13 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Protected Update Playtime",
+        "summary": "Updates a player's cached Steam playtime for a specific game",
         "tags": [
           "Gametelemetry Operations"
         ],
         "x-errorCodes": {},
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gametelemetry/public/steam-playtime/v1/update"
       }
     }
   },
@@ -426,11 +445,13 @@
       "properties": {
         "errorCode": {
           "title": "Errorcode",
-          "type": "integer"
+          "type": "integer",
+          "description": "Numeric error code identifying the failure reason."
         },
         "errorMessage": {
           "title": "Errormessage",
-          "type": "string"
+          "type": "string",
+          "description": "Human-readable message describing the failure."
         }
       },
       "required": [
@@ -438,41 +459,57 @@
         "errorMessage"
       ],
       "title": "BaseErrorResponse",
-      "type": "object"
+      "type": "object",
+      "description": "Standard error response returned when an operation fails."
     },
     "GetNamespaceEventResponse": {
       "properties": {
         "EventId": {
           "title": "Eventid",
-          "type": "string"
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for the event.",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "EventName": {
           "title": "Eventname",
-          "type": "string"
+          "type": "string",
+          "description": "Name of the telemetry event, such as player_level_up or match_started."
         },
         "EventNamespace": {
           "title": "Eventnamespace",
-          "type": "string"
+          "type": "string",
+          "description": "Namespace of the game that produced the event."
         },
         "EventTimestamp": {
           "title": "Eventtimestamp",
-          "type": "string"
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp marking when the event occurred. Format: ISO 8601 (RFC 3339)."
         },
         "FlightId": {
           "title": "Flightid",
-          "type": "string"
+          "type": "string",
+          "format": "uuid",
+          "description": "Identifier for the flight or session that produced this event.",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "Payload": {
           "title": "Payload",
-          "type": "object"
+          "type": "object",
+          "description": "Arbitrary JSON object containing the event-specific data."
         },
         "UserId": {
           "title": "Userid",
-          "type": "string"
+          "type": "string",
+          "format": "uuid",
+          "description": "AccelByte user ID of the player who generated the event.",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "UserNamespace": {
           "title": "Usernamespace",
-          "type": "string"
+          "type": "string",
+          "description": "Namespace the user belongs to."
         }
       },
       "required": [
@@ -482,7 +519,8 @@
         "EventTimestamp"
       ],
       "title": "GetNamespaceEventResponse",
-      "type": "object"
+      "type": "object",
+      "description": "A single telemetry event recorded under a game namespace."
     },
     "HTTPValidationError": {
       "properties": {
@@ -491,11 +529,13 @@
             "$ref": "#/definitions/ValidationError"
           },
           "title": "Detail",
-          "type": "array"
+          "type": "array",
+          "description": "List of individual validation errors describing which fields failed and why."
         }
       },
       "title": "HTTPValidationError",
-      "type": "object"
+      "type": "object",
+      "description": "Error response returned when request validation fails."
     },
     "ListBaseResponse_str_": {
       "properties": {
@@ -504,14 +544,16 @@
             "type": "string"
           },
           "title": "Data",
-          "type": "array"
+          "type": "array",
+          "description": "List of string items returned in this response."
         }
       },
       "required": [
         "data"
       ],
       "title": "ListBaseResponse[str]",
-      "type": "object"
+      "type": "object",
+      "description": "Paginated list response wrapping a collection of string values."
     },
     "PagedResponse_GetNamespaceEventResponse_": {
       "properties": {
@@ -520,7 +562,8 @@
             "$ref": "#/definitions/GetNamespaceEventResponse"
           },
           "title": "Data",
-          "type": "array"
+          "type": "array",
+          "description": "Telemetry events on the current page."
         },
         "paging": {
           "$ref": "#/definitions/Paging"
@@ -531,34 +574,40 @@
         "paging"
       ],
       "title": "PagedResponse[GetNamespaceEventResponse]",
-      "type": "object"
+      "type": "object",
+      "description": "Paginated response containing a page of telemetry events and cursor links."
     },
     "Paging": {
       "properties": {
         "next": {
           "title": "Next",
-          "type": "string"
+          "type": "string",
+          "description": "URL to the next page of results. Empty when there are no further pages."
         },
         "previous": {
           "title": "Previous",
-          "type": "string"
+          "type": "string",
+          "description": "URL to the previous page of results. Empty when on the first page."
         }
       },
       "title": "Paging",
-      "type": "object"
+      "type": "object",
+      "description": "Cursor links for navigating paginated results."
     },
     "PlayTimeResponse": {
       "properties": {
         "total_playtime": {
           "title": "Total Playtime",
-          "type": "number"
+          "type": "number",
+          "description": "Total time the player has spent in the game, in minutes."
         }
       },
       "required": [
         "total_playtime"
       ],
       "title": "PlayTimeResponse",
-      "type": "object"
+      "type": "object",
+      "description": "Total Steam playtime for a player in a specific game."
     },
     "TelemetryBody": {
       "properties": {
@@ -566,28 +615,34 @@
           "format": "date-time",
           "title": "Clienttimestamp",
           "type": "string",
-          "x-nullable": true
+          "x-nullable": true,
+          "description": "Timestamp recorded by the client SDK when the event occurred. Format: ISO 8601 (RFC 3339)."
         },
         "DeviceType": {
           "title": "Devicetype",
-          "type": "string"
+          "type": "string",
+          "description": "The device the player was using when the event occurred."
         },
         "EventId": {
-          "description": "Adding this `EventID` field in the request body does not override the `EventID` generated by server which is saved in the data lake",
+          "description": "Deprecated. The server generates its own `EventID` and stores it in the data lake, ignoring any value supplied here.",
           "title": "Eventid",
           "type": "string",
-          "x-deprecated": true
+          "x-deprecated": true,
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "EventName": {
           "title": "Eventname",
-          "type": "string"
+          "type": "string",
+          "description": "Name of the event. Allowed characters: Aa-Zz0-9_.-"
         },
         "EventNamespace": {
           "title": "Eventnamespace",
-          "type": "string"
+          "type": "string",
+          "description": "Namespace of the relevant game in domain name format. Allowed characters: Aa-Zz0-9_.-"
         },
         "EventTimestamp": {
-          "description": "Adding this `EventTimestamp` field in the request body does not override the `EventTimestamp` generated by server which is saved in the data lake. To add specific timestamp of your telemetry data, please add it to ClientTimestamp field OR a new subfield in the `payload` field",
+          "description": "Deprecated. The server generates its own `EventTimestamp` and stores it in the data lake, ignoring any value supplied here. To attach a specific timestamp, use `ClientTimestamp` or add a timestamp subfield to `Payload` instead.",
           "format": "date-time",
           "title": "Eventtimestamp",
           "type": "string",
@@ -595,7 +650,8 @@
           "x-nullable": true
         },
         "Payload": {
-          "type": "object"
+          "type": "object",
+          "description": "Arbitrary JSON object containing event-specific data. Size limit: 1 MB."
         }
       },
       "required": [
@@ -604,7 +660,8 @@
         "Payload"
       ],
       "title": "TelemetryBody",
-      "type": "object"
+      "type": "object",
+      "description": "A telemetry event submitted by a game client to the streaming pipeline."
     },
     "ValidationError": {
       "properties": {
@@ -613,15 +670,18 @@
             "type": "string"
           },
           "title": "Location",
-          "type": "array"
+          "type": "array",
+          "description": "Path to the field that failed validation, represented as an ordered list of path segments."
         },
         "msg": {
           "title": "Message",
-          "type": "string"
+          "type": "string",
+          "description": "Human-readable message describing the validation failure."
         },
         "type": {
           "title": "Error Type",
-          "type": "string"
+          "type": "string",
+          "description": "Machine-readable error type identifier for the validation failure."
         }
       },
       "required": [
@@ -630,7 +690,8 @@
         "type"
       ],
       "title": "ValidationError",
-      "type": "object"
+      "type": "object",
+      "description": "A single field-level validation error describing what failed and where."
     }
   },
   "x-docs": {

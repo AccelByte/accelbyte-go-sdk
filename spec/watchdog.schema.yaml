@@ -1,0 +1,81 @@
+info:
+  title: justice-ams-watchdog-ws-service
+  version: 1.0.0
+swagger: "2.0"
+x-wire-format: keyed-json
+x-ws-url: /watchdog
+x-session-header: ams-dsid
+x-with-method: WithDsId
+x-with-url: true
+definitions:
+  # ── DS → Watchdog (outbound) ─────────────────────────────────────────────────
+
+  readyRequest:
+    description: >
+      DS signals it has finished startup and is ready to accept sessions.
+      Starts the heartbeat ticker on the DS side.
+      Wire: {"ready":{"dsid":"<DS_ID>"}}
+    properties:
+      dsid:
+        type: string
+        description: DS identifier, matches the ams-dsid header sent on WS upgrade.
+    required:
+    - dsid
+    type: object
+    x-tag: Lifecycle
+    x-type: request
+    x-wire-key: ready
+
+  heartbeatRequest:
+    description: >
+      DS sends a heartbeat every 15 seconds after ready to keep the connection alive.
+      Wire: {"heartbeat":{}}
+    type: object
+    x-tag: Lifecycle
+    x-type: request
+    x-wire-key: heartbeat
+
+  claimRequest:
+    description: >
+      DS self-claims a session (DS-initiated claim, not matchmaker-initiated).
+      Wire: {"claim":{"sessionId":"<id>"}}
+    properties:
+      sessionId:
+        type: string
+    required:
+    - sessionId
+    type: object
+    x-tag: Session
+    x-type: request
+    x-wire-key: claim
+
+  resetSessionTimeoutRequest:
+    description: >
+      DS resets the session timeout. Omit new_timeout to reset to the fleet default.
+      Wire: {"reset_session_timeout":{"new_timeout":<int32_nanoseconds>}}
+           {"reset_session_timeout":{}}  ← reset to fleet default
+    properties:
+      new_timeout:
+        type: integer
+        format: int32
+        description: New timeout in nanoseconds. Omit to reset to fleet default.
+    type: object
+    x-tag: Session
+    x-type: request
+    x-wire-key: reset_session_timeout
+
+  # ── Watchdog → DS (inbound notifications) ───────────────────────────────────
+
+  drainNotif:
+    description: >
+      Watchdog signals the DS to stop accepting new sessions and drain.
+      DS should finish current session and exit cleanly.
+      Wire: {"drain":{"currentState":"<state>"}}
+    properties:
+      currentState:
+        type: string
+        description: DS state at drain time (e.g. "Ready", "InSession").
+    type: object
+    x-tag: Lifecycle
+    x-type: notification
+    x-wire-key: drain

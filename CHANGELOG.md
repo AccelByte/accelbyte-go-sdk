@@ -1,3 +1,11 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+### [2.0.0] (2026-12-21)
+
+First release of the modular AccelByte Go SDK, as version 2.0.0, after 0.89.1. Each module (core, services/<name>, wrappers) has its own go.mod and its own tag, so you can import only the services you need, and the import paths end in /v2. The wrappers module depends on core and on seven services. The tags v1.0.0 and v1.0.1 from 2021 are retracted.
+
 <a name="v0.89.0"></a>
 ## [v0.89.0]
 ### docs

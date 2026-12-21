@@ -8,7 +8,7 @@
     },
     "description": "Justice Reporting Service",
     "title": "justice-reporting-service",
-    "version": "0.1.49"
+    "version": "1.0.1"
   },
   "schemes": [
     "https"
@@ -31,26 +31,26 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a list of auto moderation actions",
+        "description": "Returns all auto moderation actions available in the system.",
         "operationId": "adminFindActionList",
         "produces": [
           "application/json"
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Auto moderation action list",
             "schema": {
               "$ref": "#/definitions/restapi.actionListApiResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -61,28 +61,29 @@
             "authorization": []
           }
         ],
-        "summary": "Find Auto Moderation Action List",
+        "summary": "Retrieves all auto moderation actions",
         "tags": [
           "Admin Extension Categories and Auto Moderation Actions"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/extensions/v1/list-actions",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:REPORTINGCONFIG [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/extensions/v1/list-actions"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Create auto moderation action",
+        "description": "Creates a new auto moderation action in the system.",
         "operationId": "adminCreateModAction",
         "parameters": [
           {
+            "description": "Auto moderation action to create, including a unique action ID, display name, and the Kafka event name to publish.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -96,19 +97,19 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created auto moderation action",
             "schema": {
               "$ref": "#/definitions/restapi.actionApiResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -119,19 +120,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create Auto Moderation Action data",
+        "summary": "Creates an auto moderation action",
         "tags": [
           "Admin Extension Categories and Auto Moderation Actions"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/extensions/v1/create-action",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:REPORTINGCONFIG [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/extensions/v1/create-action"
       }
     },
     "/reporting/v1/admin/extensionCategories": {
@@ -139,12 +140,12 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a list of extension category data with the specified name",
+        "description": "Returns all extension categories, optionally filtered by name.",
         "operationId": "adminFindExtensionCategoryList",
         "parameters": [
           {
             "default": "asc",
-            "description": "data order, asc or desc (default: asc)",
+            "description": "Sort order for results. Valid values: asc or desc. Defaults to asc.",
             "enum": [
               "asc",
               "ascending",
@@ -157,7 +158,7 @@
           },
           {
             "default": "extensionCategory",
-            "description": "data order key, valid key : 'extensionCategory', and 'extensionCategoryName'",
+            "description": "Sort field for results. Valid values: extensionCategory or extensionCategoryName. Defaults to extensionCategory.",
             "enum": [
               "extensionCategory",
               "extensionCategoryName"
@@ -172,19 +173,19 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Extension category list",
             "schema": {
               "$ref": "#/definitions/restapi.extensionCategoryListApiResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -195,28 +196,29 @@
             "authorization": []
           }
         ],
-        "summary": "Find Extension Category List",
+        "summary": "Retrieves all extension categories",
         "tags": [
           "Admin Extension Categories and Auto Moderation Actions"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/extensions/v1/list-categories",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:REPORTINGCONFIG [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/extensions/v1/list-categories"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Create extension category data",
+        "description": "Creates a new extension category in the system.",
         "operationId": "adminCreateExtensionCategory",
         "parameters": [
           {
+            "description": "Extension category to create, including the category key, display name, and source service.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -230,19 +232,19 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created extension category",
             "schema": {
               "$ref": "#/definitions/restapi.extensionCategoryApiResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -253,19 +255,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create Extension Category",
+        "summary": "Creates an extension category",
         "tags": [
           "Admin Extension Categories and Auto Moderation Actions"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/extensions/v1/create-category",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:REPORTINGCONFIG [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/extensions/v1/create-category"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/configurations": {
@@ -273,17 +275,19 @@
         "consumes": [
           "application/json"
         ],
-        "description": "TimeInterval is in nanoseconds.\nWhen there\u0026#39;s no configuration set, the response is the default value (configurable through envar).\n",
+        "description": "Retrieves the reporting rate-limit configuration for the namespace. Time intervals use nanoseconds. Without a configuration, the response returns service default values.",
         "operationId": "Get",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "configuration category flag.\n\t\t\tset this to 'all' to retrieve all category configurations\n\t\t\tset this to 'extension' to retrieve [EXTENSION] category configurations\n\t\t\tleave it blank to retrieve core categories [UGC,USER,CHAT] configurations\n\t\t\t ",
+            "description": "Configuration category flag.\n\t\t\tset this to 'all' to retrieve all category configurations\n\t\t\tset this to 'extension' to retrieve [EXTENSION] category configurations\n\t\t\tleave it blank to retrieve core categories [UGC,USER,CHAT] configurations\n\t\t\t ",
             "enum": [
               "all",
               "extension"
@@ -298,13 +302,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Namespace reporting configuration",
             "schema": {
               "$ref": "#/definitions/restapi.configResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -315,28 +319,29 @@
             "authorization": []
           }
         ],
-        "summary": "Get configuration",
+        "summary": "Retrieves the reporting configuration for a namespace",
         "tags": [
           "Admin Configurations"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/config/v1/get",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REPORTINGCONFIG [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/config/v1/get"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "The behaviour of this endpoint is upsert based on the namespace.\nSo, you can use this for both creating \u0026amp; updating the configuration.\nTimeInterval is in nanoseconds.\n",
+        "description": "Creates or updates the reporting rate-limit configuration for the namespace. Time intervals use nanoseconds.",
         "operationId": "Upsert",
         "parameters": [
           {
+            "description": "Reporting rate limits to apply, including per-category ticket limits, the time interval in nanoseconds, and the max number of reports per user per interval.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -345,10 +350,12 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -356,19 +363,19 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Updated reporting configuration",
             "schema": {
               "$ref": "#/definitions/restapi.configResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -379,19 +386,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create/Update configuration",
+        "summary": "Creates or updates the reporting configuration for a namespace",
         "tags": [
           "Admin Configurations"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/config/v1/upsert",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REPORTINGCONFIG [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/config/v1/upsert"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reasonGroups": {
@@ -399,26 +406,30 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Return list of reason groups ID and title under given namespace. \nTo fetch the reasons inside a group, use get reason group endpoint.",
+        "description": "Lists reason groups for a namespace, returning each group's ID and title. Supports offset/limit pagination. To retrieve the reasons within a group, call the get reason group operation.",
         "operationId": "adminListReasonGroups",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           }
         ],
         "produces": [
@@ -426,13 +437,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Paginated list of reason groups",
             "schema": {
               "$ref": "#/definitions/restapi.reasonGroupListResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -443,28 +454,29 @@
             "authorization": []
           }
         ],
-        "summary": "List reason groups under a namespace",
+        "summary": "Lists reason groups in a namespace",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/list-groups",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/list-groups"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Create a reason group for easier query. You can query reasons by specifying \nthe group title in the list reasons query. Reason group title is case insensitive, \nmeaning you can\u0026#39;t have **reason** if you already create a reason titled **Reason**",
+        "description": "Creates a reason group to make querying reasons easier. Reasons can then be queried by specifying the group title. Group titles are case-insensitive — you cannot create a group titled **reason** if one already exists titled **Reason**.",
         "operationId": "createReasonGroup",
         "parameters": [
           {
+            "description": "Reason group to create, with a title (max 256 characters) and an optional list of reason IDs to include.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -473,10 +485,12 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -484,25 +498,25 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created reason group",
             "schema": {
               "$ref": "#/definitions/restapi.reasonGroupResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "409": {
-            "description": "",
+            "description": "Conflict",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -513,19 +527,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create a reason group",
+        "summary": "Creates a reason group",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/create-group",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/create-group"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reasonGroups/{groupId}": {
@@ -533,7 +547,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint delete a reason group for a namespace with ID.",
+        "description": "Deletes the reason group with the specified ID from the namespace.",
         "operationId": "deleteReasonGroup",
         "parameters": [
           {
@@ -541,13 +555,16 @@
             "in": "path",
             "name": "groupId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -555,10 +572,10 @@
         ],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Reason group deleted"
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -569,24 +586,25 @@
             "authorization": []
           }
         ],
-        "summary": "Delete a reason group",
+        "summary": "Deletes a reason group",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/delete-group",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/delete-group"
       },
       "get": {
         "consumes": [
           "application/json"
         ],
+        "description": "Retrieves a reason group and its associated reasons by ID.",
         "operationId": "getReasonGroup",
         "parameters": [
           {
@@ -594,13 +612,16 @@
             "in": "path",
             "name": "groupId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -608,19 +629,19 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Reason group with its associated reasons",
             "schema": {
               "$ref": "#/definitions/restapi.reasonGroupResponse"
             }
           },
           "404": {
-            "description": "",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -631,28 +652,29 @@
             "authorization": []
           }
         ],
-        "summary": "Get reason group",
+        "summary": "Retrieves a reason group by ID",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/get-group",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/get-group"
       },
       "patch": {
         "consumes": [
           "application/json"
         ],
-        "description": "Reason group title is case insensitive, meaning you can\u0026#39;t have **reason** if you already create a reason titled **Reason**\nIf no reasonIds passed when updating, the current reasons under the reason group will be kept (reasons will not be removed from the group).",
+        "description": "Reason group titles are case-insensitive: you cannot create a group titled 'reason' if one titled 'Reason' already exists. When updating without reason IDs, the group retains its current reasons.",
         "operationId": "updateReasonGroup",
         "parameters": [
           {
+            "description": "Updated title and optional list of reason IDs to assign to the group.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -665,13 +687,16 @@
             "in": "path",
             "name": "groupId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -679,25 +704,25 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Updated reason group",
             "schema": {
               "$ref": "#/definitions/restapi.reasonGroupResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "409": {
-            "description": "",
+            "description": "Conflict",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -708,19 +733,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update a reason group",
+        "summary": "Updates a reason group",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/update-group",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/update-group"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reasons": {
@@ -728,38 +753,44 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint get reasons with pagination",
+        "description": "Lists reasons for a namespace with offset/limit pagination. Filter results by reason group title or reason title.",
         "operationId": "adminGetReasons",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "query reasons under specified reason group",
+            "description": "Query reasons under specified reason group",
             "in": "query",
             "name": "group",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
-            "description": "query reason(s) by title",
+            "description": "Query reason(s) by title",
             "in": "query",
             "name": "title",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -767,19 +798,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of reasons",
             "schema": {
               "$ref": "#/definitions/restapi.adminReasonListResponse"
             }
           },
           "404": {
-            "description": "",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -790,28 +821,29 @@
             "authorization": []
           }
         ],
-        "summary": "Get list of reasons",
+        "summary": "Lists reasons in a namespace",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/list",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/list"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint create a reason for a namespace.",
+        "description": "Creates a report reason that users can select when submitting a report.",
         "operationId": "createReason",
         "parameters": [
           {
+            "description": "New reason to create, including a title, description, and the IDs of any reason groups to assign it to.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -820,10 +852,12 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -831,13 +865,13 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created report reason",
             "schema": {
               "$ref": "#/definitions/restapi.adminReasonResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -849,7 +883,7 @@
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -860,19 +894,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create a report reason",
+        "summary": "Creates a report reason",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/create",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/create"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reasons/all": {
@@ -880,14 +914,16 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint get all reasons without pagination.",
+        "description": "Returns all reasons in the namespace in a single response, without pagination.",
         "operationId": "adminGetAllReasons",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -895,13 +931,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of all reasons",
             "schema": {
               "$ref": "#/definitions/restapi.AdminAllReasonsResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -912,19 +948,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get all reasons",
+        "summary": "Retrieves all reasons without pagination",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/list-all",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/list-all"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reasons/unused": {
@@ -932,25 +968,31 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint get reasons not used by moderation rules.",
+        "description": "Lists reasons in the namespace that are not assigned to any moderation rule.",
         "operationId": "adminGetUnusedReasons",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Report category to filter unused reasons for.",
             "in": "query",
             "name": "category",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Extension category to further filter unused reasons.",
             "in": "query",
             "name": "extensionCategory",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -958,19 +1000,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of unused reasons",
             "schema": {
               "$ref": "#/definitions/restapi.UnusedReasonListResponse"
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -981,19 +1023,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get list of reasons that not used by moderation rules",
+        "summary": "Lists reasons not used by any moderation rule",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/list-unused",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/list-unused"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reasons/{reasonId}": {
@@ -1001,20 +1043,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint delete a reason for a namespace with ID.",
+        "description": "Deletes the report reason with the specified ID from the namespace.",
         "operationId": "deleteReason",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Report reason ID.",
             "in": "path",
             "name": "reasonId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1022,10 +1068,10 @@
         ],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Report reason deleted"
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1036,38 +1082,42 @@
             "authorization": []
           }
         ],
-        "summary": "Delete a report reason",
+        "summary": "Deletes a report reason",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/delete",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/delete"
       },
       "get": {
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint get a single reason.",
+        "description": "Retrieves the report reason with the specified ID.",
         "operationId": "adminGetReason",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Report reason ID.",
             "in": "path",
             "name": "reasonId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1075,19 +1125,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Report reason details",
             "schema": {
               "$ref": "#/definitions/restapi.adminReasonResponse"
             }
           },
           "404": {
-            "description": "",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1098,28 +1148,29 @@
             "authorization": []
           }
         ],
-        "summary": "Get a single reason",
+        "summary": "Retrieves a single report reason",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/get",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/get"
       },
       "patch": {
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint update a reason for a namespace with ID.",
+        "description": "Updates the report reason with the specified ID.",
         "operationId": "updateReason",
         "parameters": [
           {
+            "description": "Updated reason data including title, description, and group assignments.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1128,16 +1179,20 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Report reason ID.",
             "in": "path",
             "name": "reasonId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1145,13 +1200,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Updated report reason",
             "schema": {
               "$ref": "#/definitions/restapi.adminReasonResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1163,7 +1218,7 @@
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1174,19 +1229,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update a report reason",
+        "summary": "Updates a report reason",
         "tags": [
           "Admin Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reasons/v1/update",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:REASON [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reasons/v1/update"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/reports": {
@@ -1194,45 +1249,57 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Required permission: ADMIN:NAMESPACE:{namespace}:TICKET [READ]\nReports list can be ordered by:\n- createdAt\n- updatedAt",
+        "description": "Lists submitted reports for a namespace with offset/limit pagination. Supports sorting by createdAt or updatedAt.",
         "operationId": "listReports",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter reports by category",
+            "description": "Filter reports by category",
             "in": "query",
             "name": "category",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
-            "description": "filter reports by reportedUserId",
+            "description": "Filter reports by reportedUserId",
             "in": "query",
             "name": "reportedUserId",
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
             "default": "createdAt:desc",
-            "description": "Only support one level of sortBy; default createdAt:desc",
+            "description": "Sort field and direction. Valid values: createdAt:asc, createdAt:desc, updatedAt:asc, updatedAt:desc. Defaults to createdAt:desc.",
             "in": "query",
             "name": "sortBy",
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "createdAt:asc",
+              "createdAt:desc",
+              "updatedAt:asc",
+              "updatedAt:desc"
+            ]
           }
         ],
         "produces": [
@@ -1240,13 +1307,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Paginated list of reports",
             "schema": {
               "$ref": "#/definitions/restapi.reportListResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1257,28 +1324,29 @@
             "authorization": []
           }
         ],
-        "summary": "List reports",
+        "summary": "Lists submitted reports for a namespace",
         "tags": [
           "Admin Reports"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reports/v1/list",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reports/v1/list"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Submit a report and will return ticket for reported object.\nNew ticket will be created if no OPEN ticket present for reported object (based by objectId and objectType) in a namespace.\n\nAdmin can only submit report once for each different user / object reported in the same OPEN ticket. \nReporting the same user / object in the same OPEN ticket will return HTTP code 409 (conflict).\n\nFill the \u0026#39;reason\u0026#39; field with a \u0026#39;reason title\u0026#39;\nSupported category: - UGC - USER - CHAT - EXTENSION ",
+        "description": "Submits a report for the specified user or content object and returns the associated ticket. Creates a new ticket if no open ticket exists for the reported object (matched by object ID and type) in the namespace. An admin can submit only one report per distinct user or object per open ticket; reporting the same target on the same open ticket returns a 409 conflict. Set the reason field to a reason title. Supported categories: UGC, USER, CHAT, EXTENSION.",
         "operationId": "adminSubmitReport",
         "parameters": [
           {
+            "description": "Report submission data including category, reason, user ID, and optional object details.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1287,10 +1355,12 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1298,25 +1368,25 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Report submitted and ticket returned",
             "schema": {
               "$ref": "#/definitions/restapi.submitReportResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "409": {
-            "description": "",
+            "description": "Conflict",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1327,19 +1397,19 @@
             "authorization": []
           }
         ],
-        "summary": "Submit a report by admin",
+        "summary": "Submits a report as an admin",
         "tags": [
           "Admin Reports"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/reports/v1/create",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/reports/v1/create"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/rule": {
@@ -1347,10 +1417,11 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint create moderation rule.\nSupported Category: - UGC - USER - CHAT - EXTENSION \nSupported Action (GOING TO DEPRECATE, for replacement please use \u0026#34;actions\u0026#34;):\n                    \n * HideContent \n                    \nSupported Actions:\n                    \n * **hideContent**: Hide the content \n * **banAccount**: Ban the user account \n * **deleteChat**: Delete chat \n",
+        "description": "Creates an auto moderation rule for the namespace. Supported categories: UGC, USER, CHAT, EXTENSION. Supported actions: `hideContent` (hides the content), banAccount (bans the user account), deleteChat (deletes the chat). The action field (deprecated) — use the actions field instead.",
         "operationId": "createModerationRule",
         "parameters": [
           {
+            "description": "Auto moderation rule to create, including category, report reason, trigger threshold, active status, and action configuration.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1359,10 +1430,12 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1370,10 +1443,10 @@
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created auto moderation rule"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1385,7 +1458,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1396,19 +1469,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create auto moderation rule",
+        "summary": "Creates an auto moderation rule",
         "tags": [
           "Admin Moderation Rule"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/rules/v1/create",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:RULE [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/rules/v1/create"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/rule/{ruleId}": {
@@ -1416,20 +1489,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint delete moderation rule.",
+        "description": "Deletes the auto moderation rule with the specified ID.",
         "operationId": "deleteModerationRule",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Auto moderation rule ID.",
             "in": "path",
             "name": "ruleId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1437,16 +1514,16 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Auto moderation rule deleted"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1457,28 +1534,29 @@
             "authorization": []
           }
         ],
-        "summary": "Delete auto moderation rule",
+        "summary": "Deletes an auto moderation rule",
         "tags": [
           "Admin Moderation Rule"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/rules/v1/delete",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:RULE [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/rules/v1/delete"
       },
       "put": {
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint update moderation rule.\nSupported Category:- UGC - USER - CHAT - EXTENSION \nSupported Action (GOING TO DEPRECATE, for replacement please use \u0026#34;actions\u0026#34;):\n * HideContent \n                    \nSupported Actions:\n * **hideContent**: Hide the content \n * **banAccount**: Ban the user account \n * **deleteChat**: Delete chat \n",
+        "description": "Updates an auto moderation rule for the namespace. Supported categories: UGC, USER, CHAT, EXTENSION. Supported actions: `hideContent` (hides the content), banAccount (bans the user account), deleteChat (deletes the chat). The action field (deprecated) — use the actions field instead.",
         "operationId": "updateModerationRule",
         "parameters": [
           {
+            "description": "Updated auto moderation rule configuration including category, reason, threshold, active status, and actions.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1487,16 +1565,20 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Auto moderation rule ID.",
             "in": "path",
             "name": "ruleId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1504,19 +1586,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated auto moderation rule",
             "schema": {
               "$ref": "#/definitions/restapi.ModerationRuleResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1528,7 +1610,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1539,19 +1621,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update auto moderation rule",
+        "summary": "Updates an auto moderation rule",
         "tags": [
           "Admin Moderation Rule"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/rules/v1/update",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:RULE [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/rules/v1/update"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/rule/{ruleId}/status": {
@@ -1559,10 +1641,11 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint enable/disable moderation rule status.",
+        "description": "Enables or disables the auto moderation rule with the specified ID.",
         "operationId": "updateModerationRuleStatus",
         "parameters": [
           {
+            "description": "Active status to set for the rule.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1571,16 +1654,20 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Auto moderation rule ID.",
             "in": "path",
             "name": "ruleId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1588,22 +1675,22 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Rule status updated"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1614,19 +1701,19 @@
             "authorization": []
           }
         ],
-        "summary": "Enable/Disable auto moderation rule",
+        "summary": "Enables or disables an auto moderation rule",
         "tags": [
           "Admin Moderation Rule"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/rules/v1/update-status",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:RULE [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/rules/v1/update-status"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/rules": {
@@ -1634,38 +1721,44 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint get moderation rules.",
+        "description": "Lists auto moderation rules for a namespace with offset/limit pagination.",
         "operationId": "getModerationRules",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter rules by category",
+            "description": "Filter rules by category",
             "in": "query",
             "name": "category",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter rules by extension category",
+            "description": "Filter rules by extension category",
             "in": "query",
             "name": "extensionCategory",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           }
         ],
         "produces": [
@@ -1673,25 +1766,25 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of auto moderation rules",
             "schema": {
               "$ref": "#/definitions/restapi.ModerationRulesList"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1702,19 +1795,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get auto moderation rules",
+        "summary": "Lists auto moderation rules for a namespace",
         "tags": [
           "Admin Moderation Rule"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/rules/v1/list",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:RULE [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/rules/v1/list"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/rules/{ruleId}": {
@@ -1722,20 +1815,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint get moderation rule.",
+        "description": "Retrieves the auto moderation rule with the specified ID.",
         "operationId": "getModerationRuleDetails",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Auto moderation rule ID.",
             "in": "path",
             "name": "ruleId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1743,19 +1840,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Auto moderation rule",
             "schema": {
               "$ref": "#/definitions/restapi.ModerationRuleResponse"
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1766,19 +1863,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get auto moderation rule",
+        "summary": "Retrieves an auto moderation rule",
         "tags": [
           "Admin Moderation Rule"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/rules/v1/get",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:RULE [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/rules/v1/get"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/tickets": {
@@ -1786,62 +1883,83 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Tickets list can be ordered by:\n- createdAt\n- reportsCount\n- status (currently there are OPEN, AUTO_MODERATED and CLOSED statuses, desc order will put ticket with CLOSED status at the top)",
+        "description": "Lists report tickets for a namespace with offset/limit pagination. Supports sorting by createdAt, reportsCount, or status.",
         "operationId": "listTickets",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter tickets by category",
+            "description": "Filter tickets by category",
             "in": "query",
             "name": "category",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter tickets by extension category",
+            "description": "Filter tickets by extension category",
             "in": "query",
             "name": "extensionCategory",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
-            "description": "data order, asc or desc (default: desc)",
+            "description": "Sort order for results. Valid values: asc or desc. Defaults to desc.",
             "in": "query",
             "name": "order",
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           },
           {
-            "description": "filter reports by reportedUserId",
+            "description": "Filter reports by reportedUserId",
             "in": "query",
             "name": "reportedUserId",
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "data order key, valid keys are createdAt, reportsCount, and status (default: createdAt)",
+            "description": "Sort key for results. Valid values: createdAt, reportsCount, status. Defaults to createdAt.",
             "in": "query",
             "name": "sortBy",
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "createdAt",
+              "reportsCount",
+              "status"
+            ]
           },
           {
-            "description": "filter tickets by status (OPEN, AUTO_MODERATED or CLOSED)",
+            "description": "Filter tickets by status. Valid values: OPEN, AUTO_MODERATED, CLOSED.",
             "in": "query",
             "name": "status",
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "AUTO_MODERATED",
+              "CLOSED"
+            ]
           }
         ],
         "produces": [
@@ -1849,13 +1967,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Paginated list of tickets",
             "schema": {
               "$ref": "#/definitions/restapi.ticketListResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1866,19 +1984,19 @@
             "authorization": []
           }
         ],
-        "summary": "List report tickets",
+        "summary": "Lists report tickets for a namespace",
         "tags": [
           "Admin Tickets"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/tickets/v1/list",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/tickets/v1/list"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/tickets/statistic": {
@@ -1886,27 +2004,31 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Ticket statistic can be filtered by:\n- category\n- extension category",
+        "description": "Retrieves ticket statistics for the namespace, filterable by category and extension category.",
         "operationId": "ticketStatistic",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter statistic by category",
+            "description": "Filter statistic by category",
             "in": "query",
             "name": "category",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "filter statistic by extension category",
+            "description": "Filter statistic by extension category",
             "in": "query",
             "name": "extensionCategory",
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1914,13 +2036,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Ticket statistics",
             "schema": {
               "$ref": "#/definitions/restapi.ticketStatisticResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1931,19 +2053,19 @@
             "authorization": []
           }
         ],
-        "summary": "Ticket statistic",
+        "summary": "Retrieves ticket statistics",
         "tags": [
           "Admin Tickets"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/tickets/v1/get-statistics",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/tickets/v1/get-statistics"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/tickets/{ticketId}": {
@@ -1951,20 +2073,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint will delete ticket and all its reports.\n",
+        "description": "Deletes the ticket and all its associated reports.",
         "operationId": "deleteTicket",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Ticket ID.",
             "in": "path",
             "name": "ticketId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1972,16 +2098,16 @@
         ],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Ticket deleted"
           },
           "404": {
-            "description": "",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -1992,38 +2118,42 @@
             "authorization": []
           }
         ],
-        "summary": "Delete single ticket",
+        "summary": "Deletes a report ticket",
         "tags": [
           "Admin Tickets"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/tickets/v1/delete",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/tickets/v1/delete"
       },
       "get": {
         "consumes": [
           "application/json"
         ],
-        "description": "This endpoint will return ticket detail with ticket id.",
+        "description": "Retrieves the ticket details for the specified ticket ID.",
         "operationId": "getTicketDetail",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Ticket ID.",
             "in": "path",
             "name": "ticketId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -2031,19 +2161,19 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Ticket details",
             "schema": {
               "$ref": "#/definitions/restapi.ticketResponse"
             }
           },
           "404": {
-            "description": "",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -2054,19 +2184,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get single ticket",
+        "summary": "Retrieves a single report ticket",
         "tags": [
           "Admin Tickets"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/tickets/v1/get",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/tickets/v1/get"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/tickets/{ticketId}/reports": {
@@ -2074,32 +2204,38 @@
         "consumes": [
           "application/json"
         ],
-        "description": "List reports ordered by createdAt in descending order.",
+        "description": "Lists reports for the specified ticket, ordered by createdAt descending. Supports offset/limit pagination.",
         "operationId": "getReportsByTicket",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Ticket ID.",
             "in": "path",
             "name": "ticketId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           }
         ],
         "produces": [
@@ -2107,13 +2243,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Paginated list of reports for the ticket",
             "schema": {
               "$ref": "#/definitions/restapi.reportListResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -2124,19 +2260,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get reports by ticket ID",
+        "summary": "Lists reports for a ticket",
         "tags": [
           "Admin Tickets"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/tickets/v1/list-reports",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/tickets/v1/list-reports"
       }
     },
     "/reporting/v1/admin/namespaces/{namespace}/tickets/{ticketId}/resolutions": {
@@ -2144,10 +2280,11 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update ticket resolution status to either OPEN or CLOSED. It is mandatory to provide notes",
+        "description": "Updates the resolution status of the specified ticket to OPEN or CLOSED. You must include notes.",
         "operationId": "updateTicketResolutions",
         "parameters": [
           {
+            "description": "Resolution status update containing the new status (OPEN or CLOSED) and required notes.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -2156,16 +2293,20 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
+            "description": "Ticket ID.",
             "in": "path",
             "name": "ticketId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -2173,13 +2314,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Updated ticket",
             "schema": {
               "$ref": "#/definitions/restapi.ticketResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -2190,19 +2331,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update ticket resolution to a given status",
+        "summary": "Updates a ticket's resolution status",
         "tags": [
           "Admin Tickets"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/admin/tickets/v1/update-resolution",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:TICKET [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "reporting/admin/tickets/v1/update-resolution"
       }
     },
     "/reporting/v1/public/namespaces/{namespace}/reasonGroups": {
@@ -2210,26 +2351,30 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Return list of reason groups ID and title under given namespace.",
+        "description": "Lists reason groups by ID and title for the specified namespace. Supports offset/limit pagination.",
         "operationId": "publicListReasonGroups",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           }
         ],
         "produces": [
@@ -2237,13 +2382,13 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Paginated list of reason groups",
             "schema": {
               "$ref": "#/definitions/restapi.reasonGroupListResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -2254,12 +2399,12 @@
             "authorization": []
           }
         ],
-        "summary": "List reason groups under a namespace",
+        "summary": "Lists reason groups for a namespace",
         "tags": [
           "Public Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/public/reasons/v1/list-groups"
+        "x-operationId": "reporting/public/reasons/v1/list-groups"
       }
     },
     "/reporting/v1/public/namespaces/{namespace}/reasons": {
@@ -2267,34 +2412,39 @@
         "consumes": [
           "application/json"
         ],
+        "description": "Lists reasons for the specified namespace, optionally filtered by reason group or title. Supports offset/limit pagination.",
         "operationId": "publicGetReasons",
         "parameters": [
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "query reasons under specified reason group",
+            "description": "Query reasons under specified reason group",
             "in": "query",
             "name": "group",
             "type": "string"
           },
           {
-            "description": "number of data requested (default 25)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "number of data offset (default 0)",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
-            "description": "query reason(s) by title",
+            "description": "Query reason(s) by title",
             "in": "query",
             "name": "title",
             "type": "string"
@@ -2305,19 +2455,19 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of reasons",
             "schema": {
               "$ref": "#/definitions/restapi.publicReasonListResponse"
             }
           },
           "404": {
-            "description": "",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -2328,12 +2478,12 @@
             "authorization": []
           }
         ],
-        "summary": "Get list of reasons",
+        "summary": "Lists reasons for a namespace",
         "tags": [
           "Public Reasons"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/public/reasons/v1/list"
+        "x-operationId": "reporting/public/reasons/v1/list"
       }
     },
     "/reporting/v1/public/namespaces/{namespace}/reports": {
@@ -2341,10 +2491,11 @@
         "consumes": [
           "application/json"
         ],
-        "description": "User need to be authenticated to access this endpoint.\nSubmit a report and will return ticket for reported object.\nNew ticket will be created if no OPEN ticket present for reported object (based by objectId and objectType) in a namespace.\n\nUser can only submit report once for each different user / object reported in the same OPEN ticket. \nReporting the same user / object in the same OPEN ticket will return HTTP code 409 (conflict).\n\nFill the \u0026#39;reason\u0026#39; field with a \u0026#39;reason title\u0026#39;\nSupported category: - UGC - USER - CHAT - EXTENSION ",
+        "description": "Submit a report and will return ticket for reported object.\nThe system creates a new ticket if no OPEN ticket exists for the reported object (based by `objectId` and `objectType`) in a namespace.\n\nUser can only submit report once for each different user / object reported in the same OPEN ticket.\nReporting the same user / object in the same OPEN ticket will return HTTP code 409 (conflict).\n\nFill the 'reason' field with a 'reason title'\nSupported category: - UGC - USER - CHAT - EXTENSION",
         "operationId": "submitReport",
         "parameters": [
           {
+            "description": "Report submission details including the category, reason, and reported user or content object.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -2353,10 +2504,12 @@
             }
           },
           {
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -2364,31 +2517,37 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Submitted report and associated ticket",
             "schema": {
               "$ref": "#/definitions/restapi.submitReportResponse"
             }
           },
           "400": {
-            "description": "",
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/restapi.errorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "409": {
-            "description": "",
+            "description": "Conflict",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "429": {
-            "description": "",
+            "description": "Too many requests",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
           },
           "500": {
-            "description": "",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/restapi.errorResponse"
             }
@@ -2399,12 +2558,12 @@
             "authorization": []
           }
         ],
-        "summary": "Submit a report",
+        "summary": "Submits a report",
         "tags": [
           "Public Reports"
         ],
         "x-errorCodes": {},
-        "x-operationid": "reporting/public/reports/v1/create"
+        "x-operationId": "reporting/public/reports/v1/create"
       }
     }
   },
@@ -2412,6 +2571,7 @@
     "restapi.AdminAllReasonsResponse": {
       "properties": {
         "data": {
+          "description": "List of reasons.",
           "items": {
             "$ref": "#/definitions/restapi.publicReasonResponse"
           },
@@ -2420,7 +2580,8 @@
       },
       "required": [
         "data"
-      ]
+      ],
+      "description": "All reasons for a namespace, returned without pagination."
     },
     "restapi.BanAccountActionRequest": {
       "properties": {
@@ -2453,7 +2614,8 @@
         "reason",
         "skipNotif",
         "type"
-      ]
+      ],
+      "description": "Ban account action configuration for a moderation rule."
     },
     "restapi.BanAccountActionResponse": {
       "properties": {
@@ -2486,7 +2648,8 @@
         "reason",
         "skipNotif",
         "type"
-      ]
+      ],
+      "description": "Ban account action result returned after applying the ban."
     },
     "restapi.ModerationRuleActionsRequest": {
       "properties": {
@@ -2516,7 +2679,8 @@
           "type": "boolean",
           "x-omitempty": false
         }
-      }
+      },
+      "description": "Action configurations to apply when a moderation rule reaches its threshold."
     },
     "restapi.ModerationRuleActionsResponse": {
       "properties": {
@@ -2535,7 +2699,7 @@
           "x-omitempty": false
         },
         "extensionActionIds": {
-          "description": "custom service mod actions",
+          "description": "Custom service mod actions",
           "items": {
             "type": "string"
           },
@@ -2546,18 +2710,21 @@
           "type": "boolean",
           "x-omitempty": false
         }
-      }
+      },
+      "description": "Action configurations returned from a moderation rule."
     },
     "restapi.ModerationRuleActiveRequest": {
       "properties": {
         "active": {
+          "description": "Whether the moderation rule is active.",
           "type": "boolean",
           "x-omitempty": false
         }
       },
       "required": [
         "active"
-      ]
+      ],
+      "description": "Request to enable or disable a moderation rule."
     },
     "restapi.ModerationRuleRequest": {
       "properties": {
@@ -2573,12 +2740,12 @@
           "description": "Action configurations for moderation rule"
         },
         "active": {
-          "description": "status of this rule",
+          "description": "Status of this rule",
           "type": "boolean",
           "x-omitempty": false
         },
         "category": {
-          "description": "Report category, must select from pre defined list",
+          "description": "Report category, must select from predefined list.",
           "enum": [
             "CHAT",
             "EXTENSION",
@@ -2588,15 +2755,16 @@
           "type": "string"
         },
         "extensionCategory": {
-          "description": "Report extension category, consist of custom services sub-category (eg. salesItem,challenge,etc)",
-          "type": "string"
+          "description": "Report extension category, consisting of custom services sub-category (e.g. salesItem, challenge, etc.).",
+          "type": "string",
+          "example": "salesItem, challenge, etc"
         },
         "reason": {
-          "description": "Reason of report, can select from pre defined list, max 128 chars",
+          "description": "Reason of report, can select from predefined list, max 128 chars.",
           "type": "string"
         },
         "threshold": {
-          "description": "the threshold to trigger auto moderation",
+          "description": "The threshold to trigger auto moderation",
           "format": "int32",
           "type": "integer"
         }
@@ -2606,7 +2774,8 @@
         "category",
         "reason",
         "threshold"
-      ]
+      ],
+      "description": "Request to create or update an auto-moderation rule, specifying the category, reason, threshold, and actions to take."
     },
     "restapi.ModerationRuleResponse": {
       "properties": {
@@ -2619,34 +2788,51 @@
           "description": "Action configurations for moderation rule"
         },
         "active": {
+          "description": "Whether the moderation rule is currently active.",
           "type": "boolean",
           "x-omitempty": false
         },
         "category": {
+          "description": "Report category that triggers the rule. Valid values: CHAT, EXTENSION, UGC, USER.",
+          "enum": [
+            "CHAT",
+            "EXTENSION",
+            "UGC",
+            "USER"
+          ],
           "type": "string"
         },
         "createdAt": {
+          "description": "Creation timestamp for the moderation rule. Format: ISO 8601 (RFC 3339).",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "extensionCategory": {
+          "description": "Report extension category for custom service sub-categories.",
           "type": "string"
         },
         "id": {
-          "type": "string"
+          "description": "Unique identifier for the moderation rule.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "namespace": {
+          "description": "Namespace the moderation rule belongs to.",
           "type": "string"
         },
         "reason": {
+          "description": "Report reason that triggers the rule.",
           "type": "string"
         },
         "threshold": {
+          "description": "Number of reports required to trigger the rule.",
           "format": "int32",
           "type": "integer"
         },
         "updatedAt": {
+          "description": "Timestamp when the moderation rule was last updated. Format: ISO 8601 (RFC 3339).",
           "format": "date-time",
           "type": "string",
           "x-nullable": true
@@ -2661,11 +2847,13 @@
         "namespace",
         "reason",
         "threshold"
-      ]
+      ],
+      "description": "Moderation rule configuration including category, reason, threshold, and action settings."
     },
     "restapi.ModerationRulesList": {
       "properties": {
         "data": {
+          "description": "List of moderation rule records.",
           "items": {
             "$ref": "#/definitions/restapi.ModerationRuleResponse"
           },
@@ -2678,11 +2866,13 @@
       "required": [
         "data",
         "paging"
-      ]
+      ],
+      "description": "Paginated list of moderation rules."
     },
     "restapi.UnusedReasonListResponse": {
       "properties": {
         "reasons": {
+          "description": "List of unused reasons.",
           "items": {
             "$ref": "#/definitions/restapi.publicReasonResponse"
           },
@@ -2691,13 +2881,16 @@
       },
       "required": [
         "reasons"
-      ]
+      ],
+      "description": "List of reasons not currently assigned to any reason group."
     },
     "restapi.actionApiRequest": {
       "properties": {
         "actionId": {
           "description": "Auto mod action ID",
-          "type": "string"
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "actionName": {
           "description": "Auto mod action display name",
@@ -2712,17 +2905,23 @@
         "actionId",
         "actionName",
         "eventName"
-      ]
+      ],
+      "description": "Request to register a custom auto-moderation action."
     },
     "restapi.actionApiResponse": {
       "properties": {
         "actionId": {
-          "type": "string"
+          "description": "Unique identifier for the action.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "actionName": {
+          "description": "Display name of the auto-moderation action.",
           "type": "string"
         },
         "eventName": {
+          "description": "Event name published when the action triggers.",
           "type": "string"
         }
       },
@@ -2730,11 +2929,13 @@
         "actionId",
         "actionName",
         "eventName"
-      ]
+      ],
+      "description": "Custom auto-moderation action registered with the service."
     },
     "restapi.actionListApiResponse": {
       "properties": {
         "data": {
+          "description": "List of action records.",
           "items": {
             "$ref": "#/definitions/restapi.actionApiResponse"
           },
@@ -2743,11 +2944,13 @@
       },
       "required": [
         "data"
-      ]
+      ],
+      "description": "List of custom auto-moderation actions."
     },
     "restapi.adminReasonListResponse": {
       "properties": {
         "data": {
+          "description": "List of reason records.",
           "items": {
             "$ref": "#/definitions/restapi.adminReasonResponse"
           },
@@ -2760,33 +2963,45 @@
       "required": [
         "data",
         "paging"
-      ]
+      ],
+      "description": "Paginated list of reasons."
     },
     "restapi.adminReasonResponse": {
       "properties": {
         "createdAt": {
-          "type": "string"
+          "description": "Creation timestamp for the reason. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "description": {
+          "description": "Free-text description of the reason.",
           "type": "string"
         },
         "groups": {
+          "description": "Reason groups this reason belongs to.",
           "items": {
             "$ref": "#/definitions/restapi.publicReasonGroupResponse"
           },
           "type": "array"
         },
         "id": {
-          "type": "string"
+          "description": "Unique identifier for the reason.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "namespace": {
+          "description": "Namespace the reason belongs to.",
           "type": "string"
         },
         "title": {
+          "description": "Title of the reason.",
           "type": "string"
         },
         "updatedAt": {
-          "type": "string"
+          "description": "Timestamp when the reason was last updated. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
@@ -2796,36 +3011,42 @@
         "namespace",
         "title",
         "updatedAt"
-      ]
+      ],
+      "description": "Reason record with title, description, and associated groups."
     },
     "restapi.categoryLimit": {
       "properties": {
         "extensionCategory": {
+          "description": "Extension sub-category this limit applies to, if any.",
           "type": "string"
         },
         "maxReportPerTicket": {
-          "description": "must between 1 to 2147483647",
+          "description": "Must between 1 to 2147483647",
           "format": "int32",
           "type": "integer"
         },
         "name": {
+          "description": "Report category name this limit applies to.",
           "type": "string"
         }
       },
       "required": [
         "maxReportPerTicket",
         "name"
-      ]
+      ],
+      "description": "Max report count per ticket for a report category."
     },
     "restapi.configResponse": {
       "properties": {
         "namespace": {
+          "description": "Namespace the configuration belongs to.",
           "type": "string"
         },
         "reportingLimit": {
           "$ref": "#/definitions/restapi.reportingLimit"
         },
         "updatedAt": {
+          "description": "Timestamp when the configuration was last updated. Format: ISO 8601 (RFC 3339).",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
@@ -2835,39 +3056,43 @@
         "namespace",
         "reportingLimit",
         "updatedAt"
-      ]
+      ],
+      "description": "Reporting service configuration for a namespace."
     },
     "restapi.createReasonGroupRequest": {
       "properties": {
         "reasonIds": {
+          "description": "List of reason IDs to include in the group.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "title": {
-          "description": "max 256 chars",
+          "description": "Max 256 chars",
           "type": "string"
         }
       },
       "required": [
         "title"
-      ]
+      ],
+      "description": "Request to create a new reason group."
     },
     "restapi.createReasonRequest": {
       "properties": {
         "description": {
-          "description": "max 280 chars",
+          "description": "Max 280 chars",
           "type": "string"
         },
         "groupIds": {
+          "description": "List of reason group IDs to associate the reason with.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "title": {
-          "description": "max 256 chars",
+          "description": "Max 256 chars",
           "type": "string"
         }
       },
@@ -2875,22 +3100,26 @@
         "description",
         "groupIds",
         "title"
-      ]
+      ],
+      "description": "Request to create a new report reason."
     },
     "restapi.errorResponse": {
       "properties": {
         "errorCode": {
+          "description": "Numeric error code identifying the specific error.",
           "format": "int32",
           "type": "integer"
         },
         "errorMessage": {
+          "description": "Human-readable error message.",
           "type": "string"
         }
       },
       "required": [
         "errorCode",
         "errorMessage"
-      ]
+      ],
+      "description": "Standard error response."
     },
     "restapi.extensionCategoryApiRequest": {
       "properties": {
@@ -2903,25 +3132,30 @@
           "type": "string"
         },
         "serviceSource": {
-          "description": "Extension category service source (eg. service source 'marketplace' for extension category 'salesItem')",
-          "type": "string"
+          "description": "Extension category service source (e.g. service source 'marketplace' for extension category 'salesItem').",
+          "type": "string",
+          "example": "service source 'marketplace' for extension category 'salesItem'"
         }
       },
       "required": [
         "extensionCategory",
         "extensionCategoryName",
         "serviceSource"
-      ]
+      ],
+      "description": "Request to register an extension category for custom reporting sub-categories."
     },
     "restapi.extensionCategoryApiResponse": {
       "properties": {
         "extensionCategory": {
+          "description": "Extension sub-category identifier.",
           "type": "string"
         },
         "extensionCategoryName": {
+          "description": "Display name of the extension category.",
           "type": "string"
         },
         "serviceSource": {
+          "description": "Service source the extension category belongs to.",
           "type": "string"
         }
       },
@@ -2929,11 +3163,13 @@
         "extensionCategory",
         "extensionCategoryName",
         "serviceSource"
-      ]
+      ],
+      "description": "Extension category record returned from the service."
     },
     "restapi.extensionCategoryListApiResponse": {
       "properties": {
         "data": {
+          "description": "List of extension category records.",
           "items": {
             "$ref": "#/definitions/restapi.extensionCategoryApiResponse"
           },
@@ -2942,20 +3178,25 @@
       },
       "required": [
         "data"
-      ]
+      ],
+      "description": "List of extension categories."
     },
     "restapi.pagination": {
       "properties": {
         "first": {
+          "description": "Cursor for the first page.",
           "type": "string"
         },
         "last": {
+          "description": "Cursor for the last page.",
           "type": "string"
         },
         "next": {
+          "description": "Cursor for the next page.",
           "type": "string"
         },
         "previous": {
+          "description": "Cursor for the previous page.",
           "type": "string"
         }
       },
@@ -2964,25 +3205,32 @@
         "last",
         "next",
         "previous"
-      ]
+      ],
+      "description": "Pagination cursor links for navigating through paginated results."
     },
     "restapi.publicReasonGroupResponse": {
       "properties": {
         "id": {
-          "type": "string"
+          "description": "Unique identifier for the reason group.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "title": {
+          "description": "Title of the reason group.",
           "type": "string"
         }
       },
       "required": [
         "id",
         "title"
-      ]
+      ],
+      "description": "Reason group with its ID and title."
     },
     "restapi.publicReasonListResponse": {
       "properties": {
         "data": {
+          "description": "List of reason records.",
           "items": {
             "$ref": "#/definitions/restapi.publicReasonResponse"
           },
@@ -2995,25 +3243,30 @@
       "required": [
         "data",
         "paging"
-      ]
+      ],
+      "description": "Paginated list of publicly visible reasons."
     },
     "restapi.publicReasonResponse": {
       "properties": {
         "description": {
+          "description": "Free-text description of the reason.",
           "type": "string"
         },
         "title": {
+          "description": "Title of the reason.",
           "type": "string"
         }
       },
       "required": [
         "description",
         "title"
-      ]
+      ],
+      "description": "Publicly visible reason with its title and description."
     },
     "restapi.reasonGroupListResponse": {
       "properties": {
         "data": {
+          "description": "List of reason group records.",
           "items": {
             "$ref": "#/definitions/restapi.publicReasonGroupResponse"
           },
@@ -3026,31 +3279,39 @@
       "required": [
         "data",
         "paging"
-      ]
+      ],
+      "description": "Paginated list of reason groups."
     },
     "restapi.reasonGroupResponse": {
       "properties": {
         "id": {
-          "type": "string"
+          "description": "Unique identifier for the reason group.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "reasons": {
+          "description": "Reasons belonging to this group.",
           "items": {
             "$ref": "#/definitions/restapi.adminReasonResponse"
           },
           "type": "array"
         },
         "title": {
+          "description": "Title of the reason group.",
           "type": "string"
         }
       },
       "required": [
         "id",
         "title"
-      ]
+      ],
+      "description": "Reason group with its associated reasons."
     },
     "restapi.reportListResponse": {
       "properties": {
         "data": {
+          "description": "List of report records.",
           "items": {
             "$ref": "#/definitions/restapi.reportResponse"
           },
@@ -3063,14 +3324,17 @@
       "required": [
         "data",
         "paging"
-      ]
+      ],
+      "description": "Paginated list of reports."
     },
     "restapi.reportResponse": {
       "properties": {
         "additionalInfo": {
+          "description": "Structured information about the reported content, in JSON format.",
           "type": "object"
         },
         "category": {
+          "description": "Report category. Valid values: CHAT, EXTENSION, UGC, USER.",
           "enum": [
             "CHAT",
             "EXTENSION",
@@ -3080,40 +3344,64 @@
           "type": "string"
         },
         "comment": {
+          "description": "Optional comment provided by the reporter.",
           "type": "string"
         },
         "createdAt": {
-          "type": "string"
+          "description": "Creation timestamp for the report. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "extensionCategory": {
+          "description": "Extension sub-category, if the report category is EXTENSION.",
           "type": "string"
         },
         "id": {
-          "type": "string"
+          "description": "Unique identifier for the report.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "namespace": {
+          "description": "Namespace the report belongs to.",
           "type": "string"
         },
         "objectId": {
-          "type": "string"
+          "description": "Unique identifier for the reported content object.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "objectType": {
+          "description": "The reported object's content type.",
           "type": "string"
         },
         "reason": {
+          "description": "Reason provided for the report.",
           "type": "string"
         },
         "reporterId": {
-          "type": "string"
+          "description": "Unique identifier for the user who submitted the report.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "ticketId": {
-          "type": "string"
+          "description": "Unique identifier for the ticket associated with this report.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "updatedAt": {
-          "type": "string"
+          "description": "Timestamp when the report was last updated. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "userId": {
-          "type": "string"
+          "description": "Unique identifier for the reported user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -3130,23 +3418,25 @@
         "ticketId",
         "updatedAt",
         "userId"
-      ]
+      ],
+      "description": "Individual report submitted by a user against a content object or another user."
     },
     "restapi.reportingLimit": {
       "properties": {
         "categoryLimits": {
+          "description": "Per-category report limits within a ticket.",
           "items": {
             "$ref": "#/definitions/restapi.categoryLimit"
           },
           "type": "array"
         },
         "timeInterval": {
-          "description": "the unit is nanoseconds, must between 1 to 6000000 seconds",
+          "description": "The unit is nanoseconds, must between 1 to 6000000 seconds",
           "format": "int64",
           "type": "integer"
         },
         "userMaxReportPerTimeInterval": {
-          "description": "must between 1 to 2147483647",
+          "description": "Must between 1 to 2147483647",
           "format": "int32",
           "type": "integer"
         }
@@ -3155,16 +3445,17 @@
         "categoryLimits",
         "timeInterval",
         "userMaxReportPerTimeInterval"
-      ]
+      ],
+      "description": "Rate limiting configuration for reporting, defining time intervals and max reports per user."
     },
     "restapi.submitReportRequest": {
       "properties": {
         "additionalInfo": {
-          "description": "Additional info regarding reported user / content, JSON formatted",
+          "description": "Extra info about the reported user or content, in JSON format.",
           "type": "object"
         },
         "category": {
-          "description": "Report category, must select from pre defined list",
+          "description": "Report category, must select from predefined list.",
           "enum": [
             "CHAT",
             "EXTENSION",
@@ -3174,39 +3465,45 @@
           "type": "string"
         },
         "comment": {
-          "description": "Additional comment if any, max 280 chars",
+          "description": "Optional comment, max 280 chars.",
           "type": "string"
         },
         "extensionCategory": {
-          "description": "Report extension category, must select from pre defined list",
+          "description": "Report extension category, must select from predefined list.",
           "type": "string"
         },
         "objectId": {
-          "description": "ID of content being reported, uuid4WithoutHyphens. Required for UGC category",
-          "type": "string"
+          "description": "ID of the reported content, in UUID format. Required for UGC category.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "objectType": {
-          "description": "Type of content being reported, max 64 chars. Required for UGC category",
+          "description": "Content category to report, max 64 chars. Required for UGC category.",
           "type": "string"
         },
         "reason": {
-          "description": "Reason of report, can select from pre defined list, max 128 chars",
+          "description": "Reason of report, can select from predefined list, max 128 chars.",
           "type": "string"
         },
         "userId": {
-          "description": "User ID being reported, in UUID4 format",
-          "type": "string"
+          "description": "User ID of the user to report, in UUID4 format.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
         "category",
         "reason",
         "userId"
-      ]
+      ],
+      "description": "Report submission request with category, reason, and targeted user or content."
     },
     "restapi.submitReportResponse": {
       "properties": {
         "category": {
+          "description": "Report category. Valid values: CHAT, EXTENSION, UGC, USER.",
           "enum": [
             "CHAT",
             "EXTENSION",
@@ -3216,21 +3513,30 @@
           "type": "string"
         },
         "createdAt": {
-          "type": "string"
+          "description": "Creation timestamp for the report. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "extensionCategory": {
+          "description": "Extension sub-category, if the report category is EXTENSION.",
           "type": "string"
         },
         "namespace": {
+          "description": "Namespace the report belongs to.",
           "type": "string"
         },
         "objectId": {
-          "type": "string"
+          "description": "Unique identifier for the reported content object.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "objectType": {
+          "description": "The reported object's content type.",
           "type": "string"
         },
         "status": {
+          "description": "Current status of the ticket. Valid values: AUTO_MODERATED, CLOSED, OPEN, UNKNOWN.",
           "enum": [
             "AUTO_MODERATED",
             "CLOSED",
@@ -3240,13 +3546,21 @@
           "type": "string"
         },
         "ticketId": {
-          "type": "string"
+          "description": "Unique identifier for the ticket associated with this report.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "updatedAt": {
-          "type": "string"
+          "description": "Timestamp when the report was last updated. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "userId": {
-          "type": "string"
+          "description": "Unique identifier for the reported user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -3259,11 +3573,13 @@
         "ticketId",
         "updatedAt",
         "userId"
-      ]
+      ],
+      "description": "Report submission result, including the associated ticket details."
     },
     "restapi.ticketListResponse": {
       "properties": {
         "data": {
+          "description": "List of ticket records.",
           "items": {
             "$ref": "#/definitions/restapi.ticketResponse"
           },
@@ -3276,11 +3592,13 @@
       "required": [
         "data",
         "paging"
-      ]
+      ],
+      "description": "Paginated list of tickets."
     },
     "restapi.ticketResponse": {
       "properties": {
         "category": {
+          "description": "Report category. Valid values: CHAT, EXTENSION, UGC, USER.",
           "enum": [
             "CHAT",
             "EXTENSION",
@@ -3290,31 +3608,45 @@
           "type": "string"
         },
         "createdAt": {
-          "type": "string"
+          "description": "Creation timestamp for the ticket. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "extensionCategory": {
+          "description": "Extension sub-category, if the ticket category is EXTENSION.",
           "type": "string"
         },
         "id": {
-          "type": "string"
+          "description": "Unique identifier for the ticket.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "namespace": {
+          "description": "Namespace the ticket belongs to.",
           "type": "string"
         },
         "notes": {
+          "description": "Moderation notes added on ticket resolution.",
           "type": "string"
         },
         "objectId": {
-          "type": "string"
+          "description": "Unique identifier for the reported content object.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "objectType": {
+          "description": "The reported object's content type.",
           "type": "string"
         },
         "reportsCount": {
+          "description": "Number of reports associated with this ticket.",
           "format": "int32",
           "type": "integer"
         },
         "status": {
+          "description": "Current status of the ticket. Valid values: AUTO_MODERATED, CLOSED, OPEN, UNKNOWN.",
           "enum": [
             "AUTO_MODERATED",
             "CLOSED",
@@ -3324,10 +3656,15 @@
           "type": "string"
         },
         "updatedAt": {
-          "type": "string"
+          "description": "Timestamp when the ticket was last updated. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
         },
         "userId": {
-          "type": "string"
+          "description": "Unique identifier for the reported user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -3342,19 +3679,23 @@
         "status",
         "updatedAt",
         "userId"
-      ]
+      ],
+      "description": "Moderation ticket grouping reports for a specific content object or user."
     },
     "restapi.ticketStatisticResponse": {
       "properties": {
         "moderatedCount": {
+          "description": "Number of moderated tickets.",
           "format": "int64",
           "type": "integer"
         },
         "openCount": {
+          "description": "Number of tickets currently in OPEN status.",
           "format": "int64",
           "type": "integer"
         },
         "totalCount": {
+          "description": "Total number of tickets.",
           "format": "int64",
           "type": "integer"
         }
@@ -3363,29 +3704,32 @@
         "moderatedCount",
         "openCount",
         "totalCount"
-      ]
+      ],
+      "description": "Ticket count statistics for a namespace."
     },
     "restapi.updateReasonGroupRequest": {
       "properties": {
         "reasonIds": {
+          "description": "List of reason IDs to associate with the group.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "title": {
-          "description": "max 256 chars",
+          "description": "Max 256 chars",
           "type": "string"
         }
       },
       "required": [
         "title"
-      ]
+      ],
+      "description": "Request to update a reason group's title or associated reasons."
     },
     "restapi.updateTicketResolutionsRequest": {
       "properties": {
         "notes": {
-          "description": "Info regarding the resolution status, max 280 chars",
+          "description": "Notes about the resolution status, max 280 chars.",
           "type": "string"
         },
         "status": {
@@ -3402,7 +3746,8 @@
       "required": [
         "notes",
         "status"
-      ]
+      ],
+      "description": "Request to update a ticket's resolution status."
     }
   },
   "x-docs": {
@@ -3411,11 +3756,11 @@
     "path": "/reporting/apidocs/api.json"
   },
   "x-version": {
-    "buildDate": "2026-07-02T23:20:36+00:00",
-    "gitHash": "3b82b0dcf32f568e4f83813a509a7ff1a4331f0d",
+    "buildDate": "2026-12-03T08:23:31+00:00",
+    "gitHash": "2f274cbedaea127d99295ec01d68b9724f377c9d",
     "name": "justice-reporting-service",
     "realm": "staging",
-    "version": "0.1.49",
+    "version": "1.0.1",
     "version-roles-seeding": "1.2.135"
   }
 }

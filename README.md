@@ -1,350 +1,131 @@
-# AccelByte Go SDK
+# AccelByte Go SDK v2
 
-A software development kit (SDK) for interacting with AccelByte services written in Golang.
+Pure Go SDK for AccelByte Game Services (AGS). Multi-module (core plus one module per service), zero engine dependency — requires Go 1.24+.
 
-This SDK was generated from OpenAPI specification documents included in the [spec](spec) directory.
+## What this is
 
-## Setup
+Modular SDK: `core/` holds the HTTP and WebSocket primitives and `*accelbyte.Client`. Each AGS service is its own `services/<svc>/` module (generated, 26 today). `wrappers/` holds handwritten login lifecycle and managed WebSocket services. Services import core only, never each other, so you build only the services you use. Details: [docs/architecture.md](docs/architecture.md).
 
-This SDK requires `go 1.18` or newer version to be installed.
+## Requirements
 
-### Import SDK Project
+- Go 1.24+ (with an older `go` command and the default `GOTOOLCHAIN=auto`, Go downloads the 1.24 toolchain on first use)
+- `nhooyr.io/websocket` v1.8.x (WebSocket transport — added automatically via `go get`)
 
-Add the following to your project's `go.mod`:
+## Install
 
-```go
-require (
-    github.com/AccelByte/accelbyte-go-sdk {VERSION}
-)
+```bash
+go get github.com/AccelByte/accelbyte-go-sdk/core/v2
+go get github.com/AccelByte/accelbyte-go-sdk/wrappers/v2         # login wrapper (wrappers/iam), managed WebSocket services
+go get github.com/AccelByte/accelbyte-go-sdk/services/<svc>/v2   # e.g. services/iam/v2
 ```
 
-Replace `{VERSION}` with a specific release version tag. When starting a new project, 
-using the latest release version is recommended.
+### Using a local clone
 
-### Environment Variables
+The modules pin each other at `v2.0.0` and the committed `go.mod` files have no `replace` lines. To build against a local clone, run `scripts/gen-go-work.sh` inside it (it writes a `go.work` that replaces every pinned module with the local tree), or add the same `go.work` or `replace` directives to your own project for every module you import, directly or indirectly (the login wrapper also needs `iam` and `loginqueue`).
 
-The following environment variables need to be set when using `ConfigRepository`.
+## Quick start
 
-| Name               | Required                                               | Example                          |
-|--------------------|--------------------------------------------------------|----------------------------------|
-| `AB_BASE_URL`      | Yes                                                    | https://test.accelbyte.io        |
-| `AB_CLIENT_ID`     | Yes                                                    | abcdef0123456789abcdef0123456789 |
-| `AB_CLIENT_SECRET` | Yes, but only if you use a confidential `AB_CLIENT_ID` | ab#c,d)ef(ab#c,d)ef(ab#c,d)ef(ab |
+### Create the SDK
 
-## Usage
+One `*accelbyte.Client` = one identity (a backend service or one player). `NewClient` fills in defaults for every executor you don't set; swap in richer implementations with `With*` options.
 
-### Instantiation
+`NewClient` installs an in-memory credential manager with automatic token refresh. Pass `WithCredentialManager` only to customise token storage or the scheduler.
 
-```go
-// example for OAuth20 in IAM service
-oAuth20Service := iam.OAuth20Service{
-    Client:           factory.NewIamClient(auth.DefaultConfigRepositoryImpl()), 
-    ConfigRepository: auth.DefaultConfigRepositoryImpl(), 
-    TokenRepository:  auth.DefaultTokenRepositoryImpl(),
-}
-```
-
-## Enable HTTP Logging
-To enable http logging feature, set `ENABLE_LOG` to true in the environment variables.
-```
-export ENABLE_LOG=true
-```
-
-#### With Custom HTTP retry in the client
-
-Use this to get SDK instance with HTTP retry functionality.
-
-```go
-input := &o_auth2_0.TokenGrantV3Params{
-		Password:  &password,
-		Username:  &username,
-		GrantType: o_auth2_0.TokenGrantV3PasswordConstant,
-	}
-input.RetryPolicy = &utils.Retry{
-    Transport: OAuth20Service.Client.Runtime.Transport,
-    MaxTries:  utils.MaxTries,
-    Backoff:   utils.NewConstantBackoff(0),
-    RetryCodes: map[int]bool{
-        502: true, // add an error code for bad gateway
-    },
-}
-ok, err := OAuth20Service.TokenGrantV3Short(input) // call the wrapper
-```
-
-#### Automatic Token Refresh
-
-The Automatic Token Refresh is invoked by `auth.RefreshTokenScheduler` inside the `login` wrapper with the Default configuration and can be override.
-Use the following to get SDK instance with automatic token refresh functionality which is performed before each HTTP request but only if access token is almost expired.
-
-```go
-oAuth20Service = &iam.OAuth20Service{
-		Client:           factory.NewIamClient(auth.DefaultConfigRepositoryImpl()),
-		ConfigRepository: auth.DefaultConfigRepositoryImpl(),
-		TokenRepository:  auth.DefaultTokenRepositoryImpl(),
-		RefreshTokenRepository: &auth.RefreshTokenImpl{ // override the default refresh token. For example, enable the AutoRefresh functionality or change RefreshRate
-                    RefreshRate: 0.5, // refresh when 50% of the token’s lifetime remains.
-                    AutoRefresh: true, // automatically refresh the token in the background.
-	}
-```
-If no need to customize the behavior, use the default refresh token configuration.
-The default RefreshRate is `0.8`, which means the SDK will refresh the token when 20% of its lifetime remains.
-```go
-oAuth20Service = &iam.OAuth20Service{
-		...
-		RefreshTokenRepository: auth.DefaultRefreshTokenImpl(), // use the default value
-	}
-```
-Use the `repository` to access all functions for refresh token.
-
-#### On-demand Refresh Token
-
-The on-demand refresh token is intended to be used in environment where automatic refresh token cannot work properly e.g. AWS Lambda. The way to initialize it
-is similar to automatic refresh token except the `AutoRefresh` parameter must be set to `false`. After that, `LoginOrRefreshClient` or `LoginOrRefresh` for logging in using client token or username and password respectively can be used before calling any endpoints. These two functions are helper functions for developers to either login or refresh as required.
-
-```go
-oAuth20Service = &iam.OAuth20Service{
-    Client:           factory.NewIamClient(auth.DefaultConfigRepositoryImpl()),
-    ConfigRepository: auth.DefaultConfigRepositoryImpl(),
-    TokenRepository:  auth.DefaultTokenRepositoryImpl(),
-    RefreshTokenRepository: &auth.RefreshTokenImpl{
-        RefreshRate: 0.5,
-        AutoRefresh: false, // must be set to false for on demand refresh token
-    },
-}
-...
-err := oauth.LoginOrRefreshClient("clientId", "clientSecret")   // use before calling endpoints, using client token
-...
-err := oauth.LoginOrRefresh("username", "password")     // use before calling endpoints, using username and password
-```
-
-#### Local Token Validation
-Local token validation is available since version 0.37.0. 
-To enable it, import the package
 ```go
 import (
-    ...
-    "github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/service/iam"
-    ...
+    accelbyte "github.com/AccelByte/accelbyte-go-sdk/core/v2"
+    "github.com/AccelByte/accelbyte-go-sdk/core/v2/auth"
+    sdklog "github.com/AccelByte/accelbyte-go-sdk/core/v2/log"
+    "github.com/AccelByte/accelbyte-go-sdk/core/v2/scheduler"
+)
+
+client := accelbyte.NewClient(
+    accelbyte.WithBaseURL("https://<your-env>.accelbyte.io"),
+    accelbyte.WithNamespace("mygame"),
+    accelbyte.WithClientID("my-client-id"),
+    accelbyte.WithClientSecret("my-secret"), // omit for a public (player) client
+    // Optional: customise token storage or the refresh scheduler (the default already refreshes).
+    accelbyte.WithCredentialManager(auth.NewDefaultCredentialManager(scheduler.NewDefaultScheduler(), nil, nil)),
+    // Optional. ConsoleLogger logs every level (no level filter yet);
+    // for production, bring your own Logger with level filtering.
+    accelbyte.WithLogger(sdklog.NewConsoleLogger()),
 )
 ```
-- if the boolean `SetLocalValidation` is `true`, it will validate locally.
-- if the boolean `SetLocalValidation` is `false`, it will validate remotely (call `VerifyTokenV3` endpoint).
-```
-oAuth20Service.SetLocalValidation(true)
 
-err = tokenValidator.Validate(accessToken, &requiredPermission, &namespace, nil)
-```
+Settings can also come from JSON files and `AB_*` env vars; see [docs/configuration.md](docs/configuration.md).
 
-## Login
+### Log in
 
-### Login Using Username and Password
+Log in with the IAM wrapper (`wrappers/iam`). Token refresh is automatic; callers need not poll.
 
 ```go
-err := oAuth20Service.Login(username, password)
-if err != nil {
-    return err
-}
-```
+import (
+    "context"
+    "log"
 
-You can also specify the scope you want for `LoginWithScope(...)`. With the `scope` parameter typed as `string`. By default the scope used is `commerce account social publishing analytics` (a space separated value string).
+    wiam "github.com/AccelByte/accelbyte-go-sdk/wrappers/v2/iam"
+)
 
-```go
-err := oAuth20Service.LoginWithScope(username, password, scope)
-if err != nil {
-    return err
-}
-```
-
-### Login Using OAuth Client (Public or Private)
-
-```go
-err := oAuth20Service.LoginClient(clientId, clientSecret)
-if err != nil {
-    return err
-}
-```
-
-It’s possible to pass a context created or derived from another method into LoginClientWithContext(ctx, ...), allowing you to carry tracing information or other context-related data through the login process.
-
-```go
 ctx := context.Background()
-
-err := oAuth20Service.LoginClientWihContext(ctx, clientId, clientSecret)
+w := wiam.New(client)
+tok, err := w.OAuth2().LoginWithPassword(ctx, username, password) // *accelbyte.TokenData
 if err != nil {
-    return err
+    log.Fatal(err)
 }
 ```
 
-:bulb: The use of a Public OAuth Client is highly discouraged! Please ensure that you both set the Client ID and Client Secret.
+Logout, token listeners, and the manual client-credentials flow: [docs/authentication.md](docs/authentication.md).
 
-:bulb: There are other `WithContext` variants of the `LoginX` functions in case you want to use a specific context.
+### Call a service
 
-## Parse Access Token
-Functionality to parse the access token is available in `v0.50.0`.
-The function exist alongside the Login functionality in `OAuth20Service`. To use it, import the package
+Services are constructed from the client (flat: `iam.New(client)`, `lobby.NewLobbyWsService(client, conn)`). Every call through the client sends the token from the login above.
+
 ```go
 import (
-    ...
-    "github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/service/iam"
-    ...
-)
-```
-Get the token, and use `ParseAccessToken` function. Set the second parameter as `true` if it wants to validate before parse the access token
-```go
-// get the access token string
-accessToken, err := oAuth20Service.GetToken()
-if err != nil {
-    // fail here
-}
-
-// parse the token
-parsedToken, err := oAuth20Service.ParseAccessToken(accessToken, true) // set true here to validate before parse the access token
-if err != nil {
-    // fail here
-}
-```
-- if the boolean `SetLocalValidation` is `true`, it will validate locally.
-- if the boolean `SetLocalValidation` is `false`, it will validate remotely (call `VerifyTokenV3` endpoint).
-- if the boolean `ParseAccessToken` is `false`, it will not validate the token at all.
-```go
-oAuth20Service.SetLocalValidation(true) // call this also to activate local validation whether locally or remotely
-
-// parse the token
-parsedToken, err := oAuth20Service.ParseAccessToken(accessToken, true) // set true here to validate before parsing the access token
-if err != nil {
-// fail here
-}
-```
-
-### Interacting with AccelByte Gaming Services HTTP Endpoints
-
-As an example, we will get current user profile info using [getMyProfileInfo](https://docs.accelbyte.io/api-explorer/#Basic/getMyProfileInfo) endpoint available in [basic](https://docs.accelbyte.io/api-explorer/#Basic) service.
-
-```go
-// Instantiate UserProfile (Basic service) and input model as the global variable
-var (
-    userProfileService = &basic.UserProfileService{
-        Client:          factory.NewBasicClient(auth.DefaultConfigRepositoryImpl()), 
-        TokenRepository: auth.DefaultTokenRepositoryImpl(),
-    }
-    input = &user_profile.GetUserProfileInfoParams{
-        Namespace: namespace,
-    }
+    "github.com/AccelByte/accelbyte-go-sdk/services/iam/v2"
 )
 
-// Login using username and password
-err := oAuth20Service.Login(username, password)
-if err != nil {
-    return err
-}
-
-// Make a call to getMyProfileInfo endpoint through the wrapper
-ok, err := userProfileService.GetMyProfileInfoShort(input)
-if err != nil {
-    return err
-}
+svc := iam.New(client)
+roles, err := svc.Admin().Roles().List(ctx, &iam.AdminRolesListRequest{})
 ```
-The `basic-sdk` contains 2 directories:
-- `basicclient` contains the logic to make requests.
-- `basicclientmodels` contains the models such as request and response models.
 
-Client must create a struct that implement following interface:
-
-- `ConfigRepository` is responsible to store configuration.
-- `TokenRepository` is responsible to store access token.
-
-For more details, see [repository](samples/cli/pkg/repository) for the interface and [cli samples](samples/cli/cmd) on how to use it.
-
-### Interacting with AccelByte Gaming Services WebSocket Endpoints
-
-To interact with AccelByte Gaming Services services which use WebSocket endpoints e.g. AccelByte Gaming Services Lobby
-Service, use an existing Initialisation code or implement custom `connectionutils/ConnectionManager` interface.
-`ConnectionManager` manages WebSocket connection that save, get and close the WebSocket connection. In other words,
-client should maintain WebSocket connection using `ConnectionManager`.
+Go has no nullable value types, so optional request fields are pointers (`*string`, `*int64`, ...): `nil` means "not set". Go cannot take the address of a literal, so use `accelbyte.Ptr` to set one inline:
 
 ```go
-connMgr = &integration.ConnectionManagerImpl{}
-conn, err := connectionutils.NewWSConnection(
-oAuth20Service.ConfigRepository, oAuth20Service.TokenRepository,
-connectionutils.WithEnableAutoReconnect(), connectionutils.WithMessageHandler(lobbyMessageHandler), // do optionals
-)
-if err != nil {
-// error
-}
-lobbyClient := connectionutils.NewLobbyWebSocketClient(conn)
-
-// [optional] do something before Connecting
-
-success, err := lobbyClient.Connect(false) // Connecting
-if err != nil {
-// error
-}
-
-connMgr.Save(conn)
-
-// CASE Lobby get a notification
-err = notificationService.GetNotificationMessage()
-// error
+req := &lobby.AdminFriendsListRequest{Namespace: ns, UserId: uid, Limit: accelbyte.Ptr(int64(20))}
 ```
 
-For reference, see [connectionutils_test.go](services-api/pkg/utils/connectionutils/connectionutils_test.go)
-or [samples/cli/pkg/utils/connectionManager.go](samples/cli/pkg/utils/connectionManager.go).
+From Go 1.26 the built-in `new(int64(20))` does the same; `accelbyte.Ptr` stays for older Go versions.
 
-### Refresh Token
-```go
-getToken, errGetToken := oAuth20Service.TokenRepository.GetToken()
-    if errGetToken != nil {
-        // failed to get token
-    }
-	
-hasExpired := repository.HasTokenExpired(*getToken) // use the repository of the sdk to get the available functions
+## Examples
+
+Runnable, end-to-end flows live in the [`examples/`](examples/) module. Setup and details: [docs/examples.md](docs/examples.md).
+
+- [`examples/iam/login`](examples/iam/login/main.go) — manual IAM flows: client-credentials login, password login, profile fetch, logout
+- [`examples/iam/wrapper-login`](examples/iam/wrapper-login/main.go) — wrapper login: automatic token refresh, player password login, profile fetch, logout
+- [`examples/lobby/friends`](examples/lobby/friends/main.go) — two players connect to the Lobby WebSocket, send and accept a friend request
+
+## Where to read next
+
+- [docs/configuration.md](docs/configuration.md) — config files, `AB_*` env vars, `-AB*` args, base URL rules
+- [docs/authentication.md](docs/authentication.md) — IAM wrapper login and refresh, token listeners, logout, manual client-credentials grant
+- [docs/architecture.md](docs/architecture.md) — layers, service list, module graph, dependency rule
+- [docs/examples.md](docs/examples.md) — running the examples and their `config.json` files
+
+## Build and test
+
+```bash
+scripts/gen-go-work.sh   # generates the gitignored go.work
+scripts/gate.sh          # build + vet every module
+cd core && go test ./...
 ```
 
-## Logout
-```go
-err := oAuth20Service.Logout()
-if err != nil {
-    return err
-}
-```
+Tests are offline. Flows that need a live environment are examples, not tests (see [docs/examples.md](docs/examples.md)).
 
-## FlightID
-Since v0.64, Go Extend SDK enable support for FlightID transmission during Http request. By default, new flight id will be generated when the sdk is loaded. There will be some case that this default value need to be updated with new value.
--   To update default flight id globally, use following code:
-    ```go
-    utils.GetDefaultFlightID().SetFlightID("<new flight id value>");
-    ```
-    This will update the default flight id, and will be used by newly created sdk object (this example use "userProfileService").
-    
-    or
+## Codegen
 
-    ```go
-    userProfileService.FlightIdRepository = &utils.FlightIdContainer{Value: "<new flight id value>"}
-    ```
-    This will update the default flight id, and will be used by newly created sdk object (won't affect existing sdk object created before this code get executed).
--   To update flight id value in sdk object, use following code:
-    ```go
-    userProfileService.UpdateFlightId("<new flight id value>")
-    ```
-    This will update the flight id value stored inside the sdk object. Will be used for all operations executed by the sdk object.
--   To update flight id value for specific operation, use `UpdateFlightId` parameter when building the operation object.
-    ```go
-    // Make a call to GetMyProfileInfo endpoint
-    input := &user_profile.GetMyProfileInfoParams{
-	    Namespace: admin,
-    }
-    input.XFlightId = "<new flight id value>"
-    ok, err := userProfileService.GetMyProfileInfoShort(input)
-    ```
+`services/` is generated from the AGS OpenAPI and WebSocket specs. Generated files start with `// Code generated by accelbyte-codegen. DO NOT EDIT.` and are never edited by hand. Handwritten files in `services/` (tests) have no header and are never touched by codegen. Steps: [docs/architecture.md](docs/architecture.md).
 
-## Samples
+## License
 
-Sample apps are available in the [samples](samples) directory.
-
-## Documentation
-
-Reference about AccelByte service endpoints and their corresponding SDK API is available in [docs/operations](docs/operations) directory.
-
-Sample app documentations are available in the [docs/samples](docs/samples/) directory.
-
-For more information on how to use AccelByte services and SDKs, see [docs.accelbyte.io](https://docs.accelbyte.io/).
+Copyright (c) 2026 AccelByte, Inc. Licensed under the MIT License. See [LICENSE.md](LICENSE.md).

@@ -1,0 +1,7 @@
+{
+  "base_url": "https://<your-env>.accelbyte.io",
+  "namespace": "<game namespace>",
+  "admin_client_id": "<confidential client id>",
+  "admin_client_secret": "<confidential client secret>",
+  "client_id": "<public client id>"
+}

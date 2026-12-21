@@ -1,0 +1,331 @@
+info:
+  title: justice-dshub-ws-service
+  version: 1.0.0
+swagger: "2.0"
+x-wire-format: json-envelope
+x-ws-url: /dshub
+x-session-header: X-Ab-ServerID
+x-with-method: WithServerID
+definitions:
+  # ── Lifecycle ────────────────────────────────────────────────────────────────
+  connectedNotif:
+    description: Fired once the DS has successfully connected and authenticated to DSHub.
+    properties:
+      connectionId:
+        description: DSHub connection ID assigned to this DS connection.
+        type: string
+    type: object
+    x-tag: DSHub
+    x-type: notification
+    x-wire-key: DSHUB_CONNECTED
+
+  disconnectedNotif:
+    description: Fired when the DS is disconnected from DSHub (locally synthesised by the client, not a server-sent frame).
+    properties:
+      namespace:
+        type: string
+      code:
+        type: integer
+      message:
+        type: string
+    type: object
+    x-tag: DSHub
+    x-type: notification
+    x-wire-key: DSHUB_DISCONNECTED
+
+  # ── Server claimed ───────────────────────────────────────────────────────────
+  serverClaimedNotif:
+    description: >
+      Backend notifies the DS that a session has been assigned to it.
+      topic: "serverClaimed"
+    properties:
+      namespace:
+        type: string
+      session_id:
+        type: string
+      game_mode:
+        type: string
+      matching_allies:
+        type: array
+        items:
+          $ref: '#/definitions/matchingAlly'
+    type: object
+    x-tag: Session
+    x-type: notification
+    x-wire-key: serverClaimed
+
+  matchingAlly:
+    properties:
+      matching_parties:
+        type: array
+        items:
+          $ref: '#/definitions/matchingParty'
+    type: object
+
+  matchingParty:
+    properties:
+      party_id:
+        type: string
+      party_attributes:
+        type: object
+        additionalProperties: true
+      party_members:
+        type: array
+        items:
+          $ref: '#/definitions/matchingPartyMember'
+    type: object
+
+  matchingPartyMember:
+    properties:
+      user_id:
+        type: string
+    type: object
+
+  # ── Backfill proposal ────────────────────────────────────────────────────────
+  backfillProposalNotif:
+    description: >
+      Backend sends a backfill proposal for the DS to accept or reject.
+      topic: "BACKFILL_PROPOSAL"
+    properties:
+      BackfillTicketID:
+        type: string
+      ProposalID:
+        type: string
+      MatchPool:
+        type: string
+      MatchSessionID:
+        type: string
+      ProposedTeams:
+        type: array
+        items:
+          $ref: '#/definitions/proposedTeam'
+      AddedTickets:
+        type: array
+        items:
+          $ref: '#/definitions/backfillTicket'
+    type: object
+    x-tag: Backfill
+    x-type: notification
+    x-wire-key: BACKFILL_PROPOSAL
+
+  proposedTeam:
+    properties:
+      TeamID:
+        type: string
+      UserIDs:
+        type: array
+        items:
+          type: string
+      Parties:
+        type: array
+        items:
+          type: string
+    type: object
+
+  backfillTicket:
+    properties:
+      TicketID:
+        type: string
+      MatchPool:
+        type: string
+      CreatedAt:
+        type: string
+        format: date-time
+      Latencies:
+        type: object
+        additionalProperties:
+          type: integer
+      Players:
+        type: array
+        items:
+          $ref: '#/definitions/backfillTicketPlayer'
+    type: object
+
+  backfillTicketPlayer:
+    properties:
+      PlayerID:
+        type: string
+      Attributes:
+        type: object
+        additionalProperties: true
+    type: object
+
+  # ── Session member changed ───────────────────────────────────────────────────
+  sessionMemberChangedNotif:
+    description: >
+      Backend notifies the DS that session membership has changed (join/leave/kick).
+      topic: "SESSION_MEMBER_CHANGED"
+    properties:
+      ID:
+        description: Session ID.
+        type: string
+      Namespace:
+        type: string
+      IsActive:
+        type: boolean
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionMember'
+      Teams:
+        type: array
+        items:
+          $ref: '#/definitions/sessionTeam'
+      DSInformation:
+        $ref: '#/definitions/sessionDSInformation'
+      BackfillTicketID:
+        type: string
+      MatchPool:
+        type: string
+      Configuration:
+        $ref: '#/definitions/sessionConfiguration'
+      CreatedAt:
+        type: string
+        format: date-time
+      UpdatedAt:
+        type: string
+        format: date-time
+    type: object
+    x-tag: Session
+    x-type: notification
+    x-wire-key: SESSION_MEMBER_CHANGED
+
+  sessionMember:
+    properties:
+      ID:
+        type: string
+      Status:
+        type: string
+      StatusV2:
+        type: string
+      PreviousStatus:
+        type: string
+      PlatformID:
+        type: string
+      UpdatedAt:
+        type: string
+        format: date-time
+    type: object
+
+  sessionTeam:
+    properties:
+      TeamID:
+        type: string
+      UserIDs:
+        type: array
+        items:
+          type: string
+    type: object
+
+  sessionDSInformation:
+    properties:
+      Server:
+        $ref: '#/definitions/sessionServer'
+      StatusV2:
+        type: string
+      RequestedAt:
+        type: string
+        format: date-time
+    type: object
+
+  sessionServer:
+    properties:
+      Namespace:
+        type: string
+      PodName:
+        type: string
+      ImageVersion:
+        type: string
+      IP:
+        type: string
+      AlternateIPs:
+        type: array
+        items:
+          type: string
+      Port:
+        type: integer
+      Ports:
+        type: object
+        additionalProperties:
+          type: integer
+      Protocol:
+        type: string
+      Provider:
+        type: string
+      Region:
+        type: string
+      Status:
+        type: string
+      SessionID:
+        type: string
+      Deployment:
+        type: string
+      GameVersion:
+        type: string
+      IsOK:
+        type: boolean
+      LastUpdate:
+        type: string
+        format: date-time
+    type: object
+
+  sessionConfiguration:
+    properties:
+      Type:
+        type: string
+      MinPlayers:
+        type: integer
+      MaxPlayers:
+        type: integer
+      Joinability:
+        type: string
+      RequestedRegions:
+        type: array
+        items:
+          type: string
+      InactiveTimeout:
+        type: integer
+      InviteTimeout:
+        type: integer
+    type: object
+
+  # ── Session ended ────────────────────────────────────────────────────────────
+  sessionEndedNotif:
+    description: >
+      Backend notifies the DS that the session has ended.
+      topic: "SESSION_ENDED_NOTIF"
+    properties:
+      session_id:
+        type: string
+      is_active:
+        type: boolean
+    type: object
+    x-tag: Session
+    x-type: notification
+    x-wire-key: SESSION_ENDED_NOTIF
+
+  # ── Session server secret ────────────────────────────────────────────────────
+  sessionServerSecretNotif:
+    description: >
+      Backend sends the server-side session secret to the DS for verifying player join tokens.
+      topic: "SESSION_SERVER_SECRET"
+    properties:
+      secret:
+        type: string
+    type: object
+    x-tag: Session
+    x-type: notification
+    x-wire-key: SESSION_SERVER_SECRET
+
+  # ── Backfill ticket expire ───────────────────────────────────────────────────
+  backfillTicketExpireNotif:
+    description: >
+      Backend notifies the DS that a backfill ticket has expired.
+      topic: "BACKFILL_TICKET_EXPIRE"
+    properties:
+      ticket_id:
+        type: string
+    type: object
+    x-tag: Backfill
+    x-type: notification
+    x-wire-key: BACKFILL_TICKET_EXPIRE

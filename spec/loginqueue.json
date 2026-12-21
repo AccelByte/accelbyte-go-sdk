@@ -8,7 +8,7 @@
     },
     "description": "Login Queue Service",
     "title": "justice-login-queue-service",
-    "version": "2.5.1"
+    "version": "1.3.0"
   },
   "schemes": [
     "https"
@@ -22,6 +22,12 @@
       "in": "header",
       "name": "Authorization",
       "type": "apiKey"
+    },
+    "ticketAuth": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey",
+      "description": "Queue ticket bearer auth. Value is the raw ticket ID from the join-queue response, sent as 'Bearer \u003cticketId\u003e'. Used only by pre-auth endpoints (RefreshTicket, CancelTicket) where the caller has no OAuth token yet."
     }
   },
   "swagger": "2.0",
@@ -31,15 +37,16 @@
         "consumes": [
           "application/json"
         ],
-        "description": "This API is used to get log queue configuration of a namespace.\nCalling this endpoint with namespace which has not set up configuration will return a valid configuration with default value",
+        "description": "Gets the login queue configuration for the specified namespace. If the namespace does not have a saved configuration, the operation returns the default configuration values.",
         "operationId": "adminGetConfiguration",
         "parameters": [
           {
-            "description": "Namespace, only accept alphabet and numeric",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -47,7 +54,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Login queue configuration",
             "schema": {
               "$ref": "#/definitions/apimodels.ConfigurationResponse"
             }
@@ -65,7 +72,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -76,29 +83,29 @@
             "authorization": []
           }
         ],
-        "summary": "Get Configuration",
+        "summary": "Retrieves login queue configuration",
         "tags": [
           "Admin V1"
         ],
         "x-errorCodes": {},
-        "x-operationid": "login-queue/admin/queue/v1/get-config",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:QUEUE:CONFIG [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "login-queue/admin/queue/v1/get-config"
       },
       "put": {
         "consumes": [
           "application/json"
         ],
-        "description": "This API is used to set/update log queue configuration of a namespace.\nThis endpoint has upsert behavior. Calling the endpoint to a namespace with no configuration will make the service to create a new configuration. \nWhen creating new configuration, empty field will have default value:\n* enabled = false\n* maxConcurrency = 1000000\n* maxLoginRate = 500\n* safetyMarginPercentage = 5\n* minActivationPeriodInSecond = 600 \n* playerReconnectGracePeriodInSecond = 300\n* queueReconnectGracePeriodInSecond = 60\n* playerPollingTimeInSecond = 20\n\nCalling this endpoint with namespace that has configuration will replace the old configuration.\n\nInput validation:\n* maxConcurrency must be \u0026amp;gt; 0 and \u0026amp;lt;= 10000000 (0 \u0026amp;lt; x \u0026amp;lt;= 10000000)\n* maxLoginRate must be \u0026amp;gt; 0 and \u0026amp;lt;= 100000 (0 \u0026amp;lt; x \u0026amp;lt;= 100000)\n* minActivationPeriodInSecond, playerReconnectGracePeriodInSecond, playerPollingTimeInSecond and queueReconnectGracePeriodInSecond must be \u0026amp;gt; 0 and \u0026amp;lt;= 21600 (0 \u0026amp;lt; x \u0026amp;lt;= 21600)\n* playerPollingTimeInSecond must be smaller than queueReconnectGracePeriodInSecond \n* safetyMarginPercentage must be \u0026amp;gt;= 0 and \u0026amp;lt; 100 (0 \u0026amp;lt;= x \u0026amp;lt; 100)\n\n",
+        "description": "Creates or updates the login queue configuration for the specified namespace. When the namespace does not already have a configuration, the operation creates one and applies default values to omitted fields. When a configuration already exists, the operation replaces it and enforces the documented numeric limits for concurrency, rate, grace periods, polling time, and safety margin percentage.",
         "operationId": "adminUpdateConfiguration",
         "parameters": [
           {
-            "description": "update configuration request",
+            "description": "Update configuration request",
             "in": "body",
             "name": "body",
             "required": true,
@@ -107,11 +114,12 @@
             }
           },
           {
-            "description": "Namespace, only accept alphabet and numeric",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -119,13 +127,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated login queue configuration",
             "schema": {
               "$ref": "#/definitions/apimodels.ConfigurationResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -143,7 +151,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -154,19 +162,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update Configuration",
+        "summary": "Updates login queue configuration",
         "tags": [
           "Admin V1"
         ],
         "x-errorCodes": {},
-        "x-operationid": "login-queue/admin/queue/v1/update-config",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:QUEUE:CONFIG [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "login-queue/admin/queue/v1/update-config"
       }
     },
     "/login-queue/v1/admin/namespaces/{namespace}/status": {
@@ -174,15 +182,16 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get login queue status",
+        "description": "Returns the current status of the login queue for the specified namespace, including queue depth and processing metrics.",
         "operationId": "adminGetStatus",
         "parameters": [
           {
-            "description": "Namespace, only accept alphabet and numeric",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -190,7 +199,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Login queue status",
             "schema": {
               "$ref": "#/definitions/apimodels.QueueStatusResponse"
             }
@@ -207,8 +216,14 @@
               "$ref": "#/definitions/response.Error"
             }
           },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -219,19 +234,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get login queue status",
+        "summary": "Retrieves login queue status",
         "tags": [
           "Admin V1"
         ],
         "x-errorCodes": {},
-        "x-operationid": "login-queue/admin/queue/v1/get-status",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:QUEUE [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "login-queue/admin/queue/v1/get-status"
       }
     },
     "/login-queue/v1/namespaces/{namespace}/ticket": {
@@ -239,15 +254,16 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Cancel ticket. This endpoint requires ticket to be placed in the authorization header with this format: \u0026amp;#34;Bearer ticketID\u0026amp;#34;",
+        "description": "Cancels the current login queue ticket for the specified namespace. Supply the ticket in the `Authorization` header using the format `Bearer ticketID`.",
         "operationId": "cancelTicket",
         "parameters": [
           {
-            "description": "Namespace, only accept alphabet and numeric",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -255,7 +271,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Ticket cancelled successfully"
           },
           "401": {
             "description": "Unauthorized",
@@ -264,7 +280,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -272,29 +288,30 @@
         },
         "security": [
           {
-            "authorization": []
+            "ticketAuth": []
           }
         ],
-        "summary": "Cancel ticket",
+        "summary": "Cancels a login queue ticket",
         "tags": [
           "Ticket V1"
         ],
         "x-errorCodes": {},
-        "x-operationid": "login-queue/public/queue/v1/cancel-ticket"
+        "x-operationId": "login-queue/public/queue/v1/cancel-ticket"
       },
       "get": {
         "consumes": [
           "application/json"
         ],
-        "description": "Refresh ticket. This endpoint requires ticket to be placed in the authorization header with this format: \u0026amp;#34;Bearer ticketID\u0026amp;#34;. When the ticketID is empty or not found the response status will be 401",
+        "description": "Refreshes the current login queue ticket for the specified namespace. Supply the ticket in the `Authorization` header using the format `Bearer ticketID`. The operation returns `401 Unauthorized` when the ticket is empty or the service cannot find it.",
         "operationId": "refreshTicket",
         "parameters": [
           {
-            "description": "Namespace, only accept alphabet and numeric",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -302,7 +319,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Refreshed login queue ticket details",
             "schema": {
               "$ref": "#/definitions/apimodels.RefreshTicketResponse"
             }
@@ -314,7 +331,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -322,15 +339,15 @@
         },
         "security": [
           {
-            "authorization": []
+            "ticketAuth": []
           }
         ],
-        "summary": "Refresh ticket",
+        "summary": "Refreshes a login queue ticket",
         "tags": [
           "Ticket V1"
         ],
         "x-errorCodes": {},
-        "x-operationid": "login-queue/public/queue/v1/refresh-ticket"
+        "x-operationId": "login-queue/public/queue/v1/refresh-ticket"
       }
     }
   },
@@ -338,34 +355,42 @@
     "apimodels.ConfigurationRequest": {
       "properties": {
         "enabled": {
+          "description": "Whether the namespace enforces the login queue.",
           "type": "boolean",
           "x-omitempty": false
         },
         "maxConcurrency": {
+          "description": "Upper limit on concurrent logged-in users.",
           "format": "int32",
           "type": "integer"
         },
         "maxLoginRate": {
+          "description": "Upper limit on how many login attempts the queue can admit per second.",
           "format": "int32",
           "type": "integer"
         },
         "minActivationPeriodInSecond": {
+          "description": "Lower limit on how many seconds the queue stays active once enabled.",
           "format": "int32",
           "type": "integer"
         },
         "playerPollingTimeInSecond": {
+          "description": "Interval in seconds that clients should wait before polling the queue again.",
           "format": "int32",
           "type": "integer"
         },
         "playerReconnectGracePeriodInSecond": {
+          "description": "Grace period in seconds for a player to reconnect before losing queue progress.",
           "format": "int32",
           "type": "integer"
         },
         "queueReconnectGracePeriodInSecond": {
+          "description": "Grace period in seconds before the queue stops accepting a reconnecting ticket.",
           "format": "int32",
           "type": "integer"
         },
         "safetyMarginPercentage": {
+          "description": "Percentage of capacity reserved as a safety margin when admitting new logins.",
           "format": "int32",
           "type": "integer"
         }
@@ -379,42 +404,52 @@
         "playerReconnectGracePeriodInSecond",
         "queueReconnectGracePeriodInSecond",
         "safetyMarginPercentage"
-      ]
+      ],
+      "description": "Login queue configuration values to create or replace for a namespace."
     },
     "apimodels.ConfigurationResponse": {
       "properties": {
         "enabled": {
+          "description": "Whether the namespace enforces the login queue.",
           "type": "boolean",
           "x-omitempty": false
         },
         "maxConcurrency": {
+          "description": "Upper limit on concurrent logged-in users.",
           "format": "int32",
           "type": "integer"
         },
         "maxLoginRate": {
+          "description": "Upper limit on how many login attempts the queue can admit per second.",
           "format": "int32",
           "type": "integer"
         },
         "minActivationPeriodInSecond": {
+          "description": "Lower limit on how many seconds the queue stays active once enabled.",
           "format": "int32",
           "type": "integer"
         },
         "namespace": {
+          "description": "Namespace the login queue configuration belongs to.",
           "type": "string"
         },
         "playerPollingTimeInSecond": {
+          "description": "Interval in seconds that clients should wait before polling the queue again.",
           "format": "int32",
           "type": "integer"
         },
         "playerReconnectGracePeriodInSecond": {
+          "description": "Grace period in seconds for a player to reconnect before losing queue progress.",
           "format": "int32",
           "type": "integer"
         },
         "queueReconnectGracePeriodInSecond": {
+          "description": "Grace period in seconds before the queue stops accepting a reconnecting ticket.",
           "format": "int32",
           "type": "integer"
         },
         "safetyMarginPercentage": {
+          "description": "Percentage of capacity reserved as a safety margin when admitting new logins.",
           "format": "int32",
           "type": "integer"
         }
@@ -429,40 +464,55 @@
         "playerReconnectGracePeriodInSecond",
         "queueReconnectGracePeriodInSecond",
         "safetyMarginPercentage"
-      ]
+      ],
+      "description": "Login queue configuration currently applied to a namespace."
     },
     "apimodels.Link": {
       "properties": {
         "action": {
+          "description": "Action name that identifies what the linked operation does.",
           "type": "string"
         },
         "href": {
-          "type": "string"
+          "description": "URI for the linked operation.",
+          "type": "string",
+          "format": "uri"
         }
       },
       "required": [
         "action",
         "href"
-      ]
+      ],
+      "description": "Hypermedia link for a follow-up login queue action."
     },
     "apimodels.QueueStatusResponse": {
       "properties": {
         "isActive": {
+          "description": "Whether the login queue is currently active for the namespace.",
           "type": "boolean",
           "x-omitempty": false
         },
         "loggedUserCount": {
+          "description": "Number of users who are currently logged in.",
           "format": "int32",
           "type": "integer"
         },
         "loginRPS": {
+          "description": "Current login throughput in requests per second.",
           "format": "int32",
           "type": "integer"
         },
         "namespace": {
+          "description": "Namespace the queue status belongs to.",
           "type": "string"
         },
         "queueCount": {
+          "description": "Number of users currently waiting in the login queue.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "rejectedLoginCount": {
+          "description": "Number of distinct users rejected by the unsubscribed-studio login cap in the last 24 hours.",
           "format": "int32",
           "type": "integer"
         }
@@ -472,8 +522,10 @@
         "loggedUserCount",
         "loginRPS",
         "namespace",
-        "queueCount"
-      ]
+        "queueCount",
+        "rejectedLoginCount"
+      ],
+      "description": "Current login queue activity and capacity metrics for a namespace."
     },
     "apimodels.RefreshTicketResponse": {
       "properties": {
@@ -481,21 +533,26 @@
           "$ref": "#/definitions/apimodels.Link"
         },
         "estimatedWaitingTimeInSeconds": {
+          "description": "Estimated number of seconds remaining before the player can log in.",
           "format": "int32",
           "type": "integer"
         },
         "namespace": {
+          "description": "Namespace the refreshed ticket belongs to.",
           "type": "string"
         },
         "playerPollingTimeInSeconds": {
+          "description": "Interval in seconds that the client should wait before polling again.",
           "format": "int32",
           "type": "integer"
         },
         "position": {
+          "description": "Current position of the player in the login queue.",
           "format": "int32",
           "type": "integer"
         },
         "reconnectExpiredAt": {
+          "description": "Unix timestamp after which the ticket no longer allows reconnection.",
           "format": "int64",
           "type": "integer"
         }
@@ -507,7 +564,8 @@
         "playerPollingTimeInSeconds",
         "position",
         "reconnectExpiredAt"
-      ]
+      ],
+      "description": "Current position and timing details for a refreshed login queue ticket."
     },
     "response.Error": {
       "properties": {
@@ -515,19 +573,24 @@
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Error attributes returned for the failure.",
           "type": "object"
         },
         "errorCode": {
+          "description": "Numeric error code that identifies the failure type.",
           "format": "int32",
           "type": "integer"
         },
         "errorMessage": {
+          "description": "Human-readable explanation of the error condition.",
           "type": "string"
         },
         "message": {
+          "description": "General message describing the failed request.",
           "type": "string"
         },
         "name": {
+          "description": "Short name of the error category.",
           "type": "string"
         }
       },
@@ -536,7 +599,8 @@
         "errorMessage",
         "message",
         "name"
-      ]
+      ],
+      "description": "Standard error details returned by login queue operations."
     }
   },
   "x-docs": {
@@ -545,11 +609,11 @@
     "path": "/login-queue/apidocs/api.json"
   },
   "x-version": {
-    "buildDate": "2026-07-02T23:20:46+00:00",
-    "gitHash": "1741d0fb58c96bc2402242183780adb9f05caccd",
+    "buildDate": "2026-12-03T08:23:31+00:00",
+    "gitHash": "dca47c59d1944f1690ac38e76b7382d469ff08c8",
     "name": "justice-login-queue-service",
     "realm": "staging",
-    "version": "2.5.1",
+    "version": "2.9.0",
     "version-roles-seeding": "1.2.103"
   }
 }

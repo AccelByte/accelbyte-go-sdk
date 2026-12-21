@@ -1,14 +1,8 @@
 {
   "host": "demo.accelbyte.io",
   "info": {
-    "contact": {
-      "email": "engineering@accelbyte.io",
-      "name": "Engineering Team at AccelByte",
-      "url": "https://accelbyte.io"
-    },
-    "description": "Justice GDPR Service",
     "title": "justice-gdpr-service",
-    "version": "2.24.0"
+    "version": "1.3.0"
   },
   "schemes": [
     "https"
@@ -26,50 +20,97 @@
   },
   "swagger": "2.0",
   "paths": {
+    "/gdpr/admin/internal/debug/pprof/{pprof}": {
+      "get": {
+        "operationId": "pprofHandlerFunc",
+        "parameters": [
+          {
+            "description": "pprof profile name",
+            "in": "path",
+            "name": "pprof",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "gdpr/admin/internal/v1/get-pprof"
+      }
+    },
+    "/gdpr/admin/internal/metrics": {
+      "get": {
+        "operationId": "func6",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "gdpr/admin/internal/v1/get-metrics"
+      }
+    },
     "/gdpr/admin/namespaces/{namespace}/deletions": {
       "get": {
         "consumes": [
           "application/json"
         ],
-        "description": "Retrieve all user\u0026#39;s account deletion requests in specified date\nScope: account",
+        "description": "Lists account deletion requests across all users in the namespace for the specified date. Supports cursor-based pagination via the `after` and `before` query parameters.",
         "operationId": "AdminGetListDeletionDataRequest",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "The day in UTC format to get deletion request list after that. format : YYYY-MM-DD",
+            "description": "Cursor for forward pagination",
             "in": "query",
             "name": "after",
             "type": "string"
           },
           {
-            "description": "The day in UTC format to get deletion request list before that. format : YYYY-MM-DD",
+            "description": "Cursor for backward pagination",
             "in": "query",
             "name": "before",
             "type": "string"
           },
           {
-            "description": "the maximum number of data that may be returned (1...100)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "The start position that points to query data",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
             "description": "The day in UTC of the deletion request. format : YYYY-MM-DD. Default : today time in UTC.",
             "in": "query",
             "name": "requestDate",
-            "type": "string"
+            "type": "string",
+            "format": "date"
           }
         ],
         "produces": [
@@ -77,13 +118,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of account deletion requests for the specified date",
             "schema": {
               "$ref": "#/definitions/models.ListDeletionDataResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -101,13 +142,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -118,19 +159,19 @@
             "authorization": []
           }
         ],
-        "summary": "Retrieve all user's account deletion requests in specified date",
+        "summary": "Retrieves all account deletion requests for a specified date",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-deletion-requests/v1/list-all",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-deletion-requests/v1/list-all"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/emails/configurations": {
@@ -142,15 +183,16 @@
         "operationId": "DeleteAdminEmailConfiguration",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "collectionFormat": "csv",
-            "description": "list of admin email to delete",
+            "description": "List of admin email to delete",
             "in": "query",
             "items": {
               "type": "string"
@@ -165,10 +207,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Email addresses removed from the notification list"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -186,13 +228,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -203,19 +245,19 @@
             "authorization": []
           }
         ],
-        "summary": "Delete admin emails configurations",
+        "summary": "Deletes admin email addresses from the personal data notification list",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/remove-admin-email",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:EMAIL:CONFIGURATION [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/remove-admin-email"
       },
       "get": {
         "consumes": [
@@ -225,11 +267,12 @@
         "operationId": "GetAdminEmailConfiguration",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -237,7 +280,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of admin email addresses configured for notifications",
             "schema": {
               "items": {
                 "type": "string"
@@ -252,7 +295,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -263,19 +306,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get admin email addresses configuration",
+        "summary": "Retrieves admin email address configurations for the namespace",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/get-admin-email",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:EMAIL:CONFIGURATION [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/get-admin-email"
       },
       "post": {
         "consumes": [
@@ -285,6 +328,7 @@
         "operationId": "SaveAdminEmailConfiguration",
         "parameters": [
           {
+            "description": "Array of admin email addresses to add to the personal data notification list.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -296,11 +340,12 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -308,10 +353,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Email addresses added to the notification list"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -323,7 +368,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -334,19 +379,19 @@
             "authorization": []
           }
         ],
-        "summary": "Add admin email address configuration",
+        "summary": "Adds admin email addresses to the personal data notification list",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/add-admin-email",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:EMAIL:CONFIGURATION [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/add-admin-email"
       },
       "put": {
         "consumes": [
@@ -356,6 +401,7 @@
         "operationId": "UpdateAdminEmailConfiguration",
         "parameters": [
           {
+            "description": "Replacement list of admin email addresses for receiving personal data request notifications.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -367,11 +413,12 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -379,10 +426,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Email address configuration updated"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -394,7 +441,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -405,19 +452,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update admin email address configuration",
+        "summary": "Updates admin email addresses in the personal data notification list",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/update-admin-email",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:EMAIL:CONFIGURATION [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/update-admin-email"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/platforms/closure/clients": {
@@ -429,11 +476,12 @@
         "operationId": "AdminGetPlatformAccountClosureClients",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -441,13 +489,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of platform account closure client configurations",
             "schema": {
               "$ref": "#/definitions/dto.PlatformAccountClosureClientsResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -465,13 +513,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -482,19 +530,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get Platform Account Closure Configs",
+        "summary": "Retrieves platform account closure client configurations",
         "tags": [
           "Platform Account Closure Client"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/list-clients",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/list-clients"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/platforms/xbox/closure/cert/validation": {
@@ -502,10 +550,11 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Check xbox BP cert file whether it\u0026#39;s expired and return expiration date",
+        "description": "Checks whether the Xbox Business Partner certificate file has expired and returns its expiry date.",
         "operationId": "AdminValidateXboxBPCertFile",
         "parameters": [
           {
+            "description": "Xbox Business Partner certificate file and password for validation.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -514,11 +563,12 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -526,13 +576,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Xbox Business Partner certificate validation result with expiry status",
             "schema": {
               "$ref": "#/definitions/dto.XboxBPCertValidationResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -550,13 +600,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -567,19 +617,19 @@
             "authorization": []
           }
         ],
-        "summary": "Validate Xbox BP cert file",
+        "summary": "Validates the Xbox Business Partner certificate file for account closure",
         "tags": [
           "Platform Account Closure Client"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/validate-xbox-business-partner-certificate",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/validate-xbox-business-partner-certificate"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/platforms/{platform}/closure/client": {
@@ -587,22 +637,28 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Delete platform account closure client.\nThe namespace should be **publisher or studio namespace**\n-------\nPlatform:\n\t- steamnetwork\n\t- xbox\n\t- psn\n",
+        "description": "Delete platform account closure client.\nThe namespace should be **publisher or studio namespace**\n---\nPlatform:\n\t- steamnetwork\n\t- xbox\n\t- psn\nScope: account",
         "operationId": "AdminDeletePlatformAccountClosureClient",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "3rd party platform",
             "in": "path",
             "name": "platform",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "steamnetwork",
+              "xbox",
+              "psn"
+            ]
           }
         ],
         "produces": [
@@ -610,10 +666,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Platform account closure client configuration deleted"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -631,13 +687,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -648,40 +704,46 @@
             "authorization": []
           }
         ],
-        "summary": "Delete Platform Account Closure Client",
+        "summary": "Deletes the account closure client configuration for the specified platform",
         "tags": [
           "Platform Account Closure Client"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/delete-client",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/delete-client"
       },
       "get": {
         "consumes": [
           "application/json"
         ],
-        "description": "Get platform account closure config.\nThe namespace should be **publisher or studio namespace**\n----------\nPlatform:\n\t- steamnetwork\n\t- xbox\n\t- psn\nScope: account",
+        "description": "Get platform account closure config.\nThe namespace should be **publisher or studio namespace**\n---\nPlatform:\n\t- steamnetwork\n\t- xbox\n\t- psn\nScope: account",
         "operationId": "AdminGetPlatformAccountClosureClient",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "3rd party platform",
             "in": "path",
             "name": "platform",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "steamnetwork",
+              "xbox",
+              "psn"
+            ]
           }
         ],
         "produces": [
@@ -689,13 +751,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Platform account closure client configuration",
             "schema": {
               "$ref": "#/definitions/dto.PlatformAccountClosureClientResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -713,13 +775,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -730,28 +792,29 @@
             "authorization": []
           }
         ],
-        "summary": "Get Platform Account Closure Config",
+        "summary": "Retrieves the account closure client configuration for the specified platform",
         "tags": [
           "Platform Account Closure Client"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/get-client",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/get-client"
       },
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Update platform account closure client.\nThe namespace should be the **publisher or studio namespace**.\n------\nPlatform:\n\t- steamnetwork\n\t- xbox\n\t- psn\nScope: account",
+        "description": "Update platform account closure client.\nThe namespace should be the **publisher or studio namespace**.\n---\nPlatform:\n\t- steamnetwork\n\t- xbox\n\t- psn\nScope: account",
         "operationId": "AdminUpdatePlatformAccountClosureClient",
         "parameters": [
           {
+            "description": "Platform-specific credentials for the account closure client. Steam requires publisherKey; Xbox requires bpCert, bpCertFileName, password, and sandboxId; PSN requires clientId and secret.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -760,18 +823,24 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "3rd party platform",
             "in": "path",
             "name": "platform",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "steamnetwork",
+              "xbox",
+              "psn"
+            ]
           }
         ],
         "produces": [
@@ -779,10 +848,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Platform account closure client configuration updated"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -800,7 +869,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -811,19 +880,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update Platform Account Closure Client",
+        "summary": "Updates the account closure client configuration for the specified platform",
         "tags": [
           "Platform Account Closure Client"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/update-client",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/update-client"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/platforms/{platform}/closure/mock": {
@@ -835,6 +904,7 @@
         "operationId": "AdminMockPlatformAccountClosureData",
         "parameters": [
           {
+            "description": "Mock closure request specifying the platform user ID, sandbox, and whether to start the process immediately.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -843,18 +913,24 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "3rd party platform",
             "in": "path",
             "name": "platform",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "steamnetwork",
+              "xbox",
+              "psn"
+            ]
           }
         ],
         "produces": [
@@ -862,10 +938,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Mock closure data applied"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -883,7 +959,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -894,19 +970,19 @@
             "authorization": []
           }
         ],
-        "summary": "Mock Platform Account Closure Data",
+        "summary": "Creates a mock account closure event for the specified platform",
         "tags": [
           "Platform Account Closure Client"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/mock-closure-event",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/mock-closure-event"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/requests": {
@@ -914,33 +990,37 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get list personal data requests\nScope: account",
+        "description": "Lists personal data requests across all users in the namespace for the specified date. Supports offset-based pagination using the `limit` and `offset` parameters.",
         "operationId": "AdminGetListPersonalDataRequest",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "the maximum number of data that may be returned (1...100)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "The start position that points to query data",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
-            "description": "request date with format YYYY-MM-DD. Default value today UTC",
+            "description": "Request date with format YYYY-MM-DD. Default value today UTC",
             "in": "query",
             "name": "requestDate",
-            "type": "string"
+            "type": "string",
+            "format": "date"
           }
         ],
         "produces": [
@@ -948,13 +1028,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of personal data requests for the specified date",
             "schema": {
               "$ref": "#/definitions/models.ListPersonalDataResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -972,13 +1052,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -989,19 +1069,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get list personal data requests",
+        "summary": "Lists personal data requests across the namespace",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests/v1/list-all",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests/v1/list-all"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/services/configurations": {
@@ -1013,11 +1093,12 @@
         "operationId": "AdminGetServicesConfiguration",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1025,7 +1106,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Registered service configurations for the namespace",
             "schema": {
               "$ref": "#/definitions/dto.ServicesConfigurationResponse"
             }
@@ -1037,13 +1118,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1054,19 +1135,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get Registered Services Configuration",
+        "summary": "Retrieves registered service configurations for the namespace",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/list-services",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/list-services"
       },
       "put": {
         "consumes": [
@@ -1076,6 +1157,7 @@
         "operationId": "AdminUpdateServicesConfiguration",
         "parameters": [
           {
+            "description": "Updated list of service configurations, including data retrieval and deletion settings for each registered service.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1084,11 +1166,12 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1096,13 +1179,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated service configurations for the namespace",
             "schema": {
               "$ref": "#/definitions/dto.ServiceConfigurationUpdateRequest"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1114,7 +1197,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1125,19 +1208,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update Registered Services Configuration",
+        "summary": "Updates registered service configurations for the namespace",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/update-services",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/update-services"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/services/configurations/reset": {
@@ -1149,11 +1232,12 @@
         "operationId": "AdminResetServicesConfiguration",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1161,7 +1245,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Service configurations reset to defaults"
           },
           "401": {
             "description": "Unauthorized",
@@ -1170,7 +1254,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1181,19 +1265,19 @@
             "authorization": []
           }
         ],
-        "summary": "Reset Registered Services Configuration",
+        "summary": "Resets registered service configurations to defaults",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/config/v1/reset-services",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/config/v1/reset-services"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/services/platforms/closure/config": {
@@ -1205,11 +1289,12 @@
         "operationId": "AdminResetPlatformAccountClosureServicesConfiguration",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1217,7 +1302,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Platform account closure service configurations reset to defaults"
           },
           "401": {
             "description": "Unauthorized",
@@ -1226,7 +1311,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1237,19 +1322,19 @@
             "authorization": []
           }
         ],
-        "summary": "Reset Registered Platform Account Closure Services Configuration",
+        "summary": "Resets platform account closure service configurations to defaults",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/reset-services",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/reset-services"
       },
       "get": {
         "consumes": [
@@ -1259,11 +1344,12 @@
         "operationId": "AdminGetPlatformAccountClosureServicesConfiguration",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1271,7 +1357,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Platform account closure service configurations for the namespace",
             "schema": {
               "$ref": "#/definitions/dto.ServicesConfigurationResponse"
             }
@@ -1283,13 +1369,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1300,19 +1386,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get Registered Platform Account Closure Services Configuration",
+        "summary": "Retrieves platform account closure service configurations for the namespace",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/get-services",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/get-services"
       },
       "put": {
         "consumes": [
@@ -1322,6 +1408,7 @@
         "operationId": "AdminUpdatePlatformAccountClosureServicesConfiguration",
         "parameters": [
           {
+            "description": "Updated list of platform account closure service configurations.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -1330,11 +1417,12 @@
             }
           },
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -1342,13 +1430,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated platform account closure service configurations",
             "schema": {
               "$ref": "#/definitions/dto.ServiceConfigurationUpdateRequest"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1360,7 +1448,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1371,19 +1459,19 @@
             "authorization": []
           }
         ],
-        "summary": "Update Registered Platform Account Closure Services Configuration",
+        "summary": "Updates platform account closure service configurations for the namespace",
         "tags": [
           "Configuration"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/update-services",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/update-services"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/users/platforms/closure/histories": {
@@ -1391,39 +1479,48 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get user\u0026#39;s platform account closure histories.\nScope: account\n\n------\nSupported platforms:\n- psn\n- steamnetwork\n- xbox\n",
+        "description": "Lists platform account closure histories across users in the namespace. Supported platforms: psn, steamnetwork, xbox. Supports offset-based pagination using the `limit` and `offset` parameters.",
         "operationId": "AdminGetUserPlatformAccountClosureHistories",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "limit",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "offset",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           },
           {
             "description": "3rd party platform",
             "in": "query",
             "name": "platform",
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "psn",
+              "steamnetwork",
+              "xbox"
+            ]
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "query",
             "name": "userId",
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1431,13 +1528,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of platform account closure histories for matching users",
             "schema": {
               "$ref": "#/definitions/dto.UserPlatformAccountClosureHistoriesResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1461,7 +1558,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1472,19 +1569,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get User's Platform Account Closure Histories",
+        "summary": "Retrieves platform account closure histories across users in the namespace",
         "tags": [
           "Platform Account Closure History"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/platform-closure/v1/get-history",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/platform-closure/v1/get-history"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/users/{userId}/deletions": {
@@ -1492,22 +1589,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Cancel user\u0026#39;s account deletion request\nScope: account",
+        "description": "Cancel user's account deletion request\nScope: account",
         "operationId": "AdminCancelUserAccountDeletionRequest",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1515,10 +1614,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Account deletion request cancelled"
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1536,13 +1635,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1553,40 +1652,42 @@
             "authorization": []
           }
         ],
-        "summary": "Cancel user's account deletion request",
+        "summary": "Cancels a user's pending account deletion request",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-deletion-requests/v1/cancel-all",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-deletion-requests/v1/cancel-all"
       },
       "get": {
         "consumes": [
           "application/json"
         ],
-        "description": "Retrieve specific user\u0026#39;s account deletion request\nScope: account",
+        "description": "Retrieve specific user's account deletion request\nScope: account",
         "operationId": "AdminGetUserAccountDeletionRequest",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1594,7 +1695,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Account deletion request details for the specified user",
             "schema": {
               "$ref": "#/definitions/models.DeletionData"
             }
@@ -1612,13 +1713,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1629,40 +1730,42 @@
             "authorization": []
           }
         ],
-        "summary": "Retrieve specific user's account deletion request",
+        "summary": "Retrieves the account deletion request for a specific user",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-deletion-requests/v1/get",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-deletion-requests/v1/get"
       },
       "post": {
         "consumes": [
           "*/*"
         ],
-        "description": "Submit user\u0026#39;s account deletion request.\nScope: account\n",
+        "description": "Submit user's account deletion request.\nScope: account",
         "operationId": "AdminSubmitUserAccountDeletionRequest",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1670,7 +1773,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Account deletion request submitted",
             "schema": {
               "$ref": "#/definitions/models.RequestDeleteResponse"
             }
@@ -1688,7 +1791,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1700,7 +1803,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1711,19 +1814,19 @@
             "authorization": []
           }
         ],
-        "summary": "Submit user's account deletion request",
+        "summary": "Submits an account deletion request for a specific user",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-deletion-requests/v1/submit",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-deletion-requests/v1/submit"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/users/{userId}/requests": {
@@ -1731,34 +1834,38 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get user\u0026#39;s personal data requests\nScope: account",
+        "description": "Lists personal data requests for the specified user. Supports offset-based pagination using the `limit` and `offset` parameters.",
         "operationId": "AdminGetUserPersonalDataRequests",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "the maximum number of data that may be returned (1...100)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "The start position that points to query data",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           }
         ],
         "produces": [
@@ -1766,13 +1873,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of personal data requests for the specified user",
             "schema": {
               "$ref": "#/definitions/models.UserPersonalDataResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1790,7 +1897,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1801,40 +1908,42 @@
             "authorization": []
           }
         ],
-        "summary": "Get user's personal data requests",
+        "summary": "Retrieves personal data requests for a specific user",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests/v1/list",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests/v1/list"
       },
       "post": {
         "consumes": [
           "application/x-www-form-urlencoded"
         ],
-        "description": "Submit user\u0026#39;s personal data request.\nScope: account\n\n### Request Header: \n- **Content-Type: application/x-www-form-urlencoded**\n",
+        "description": "Submits a personal data retrieval request for the specified user.\n\n### Request Header:\n- **Content-Type: application/x-www-form-urlencoded**",
         "operationId": "AdminRequestDataRetrieval",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM user ID",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
             "description": "IAM password of the user, required if admin requests their own data",
@@ -1848,13 +1957,13 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Personal data retrieval request submitted",
             "schema": {
               "$ref": "#/definitions/models.DataRetrievalResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1866,19 +1975,19 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "429": {
-            "description": "Too Many Requests",
+            "description": "Too many requests",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1889,19 +1998,19 @@
             "authorization": []
           }
         ],
-        "summary": "Submit user's personal data request",
+        "summary": "Submits a personal data retrieval request for a user",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests/v1/submit",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests/v1/submit"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/users/{userId}/requests/{requestDate}": {
@@ -1909,29 +2018,32 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Cancel user\u0026#39;s personal data requests\nScope: account",
+        "description": "Cancel user's personal data requests\nScope: account",
         "operationId": "AdminCancelUserPersonalDataRequest",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Request date in RFC3339 format",
             "in": "path",
             "name": "requestDate",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -1939,7 +2051,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Personal data request cancelled"
           },
           "401": {
             "description": "Unauthorized",
@@ -1948,7 +2060,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1960,7 +2072,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -1971,19 +2083,19 @@
             "authorization": []
           }
         ],
-        "summary": "Cancel user's personal data requests",
+        "summary": "Cancels a user's pending personal data request",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests/v1/cancel",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [DELETE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests/v1/cancel"
       }
     },
     "/gdpr/admin/namespaces/{namespace}/users/{userId}/requests/{requestDate}/generate": {
@@ -1991,32 +2103,35 @@
         "consumes": [
           "application/x-www-form-urlencoded"
         ],
-        "description": "Generate personal data download url.\nIf admin request data for themselves, password is need to be set.\nScope: account",
+        "description": "Generates a download URL for the requested personal data. When the requesting admin is the same user as the target, the admin must provide the password parameter.",
         "operationId": "AdminGeneratePersonalDataURL",
         "parameters": [
           {
-            "description": "namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Request date in RFC3339 format",
             "in": "path",
             "name": "requestDate",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "If admin request data for themselves, then password is required",
+            "description": "Required when the requesting admin is the same user as the target.",
             "in": "formData",
             "name": "password",
             "type": "string"
@@ -2027,13 +2142,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Personal data download URL",
             "schema": {
               "$ref": "#/definitions/models.UserDataURL"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2045,7 +2160,77 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Generates a personal data download URL for the specified request",
+        "tags": [
+          "Data Retrieval"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests/v1/generate-download-url"
+      }
+    },
+    "/gdpr/internal/namespaces/{namespace}/platforms/xbox/closure/cert/upload": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Upload xbox bp cert file, no matter whether the file is expired or not.\n----\n**NOTE: This is only for test**",
+        "operationId": "AdminUploadXboxBPCert",
+        "parameters": [
+          {
+            "description": "namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/dto.PlatformAccountClosureClientRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2062,16 +2247,15 @@
             "authorization": []
           }
         ],
-        "summary": "Generate personal data download url",
+        "summary": "Upload Xbox BP Cert File",
         "tags": [
-          "Data Retrieval"
+          "Internal"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests/v1/generate-download-url",
         "x-security": [
           {
             "userPermissions": [
-              "ADMIN:NAMESPACE:{namespace}:INFORMATION:USER:{userId} [READ]"
+              "ADMIN:NAMESPACE:{namespace}:GDPR:CONFIGURATION [UPDATE]"
             ]
           }
         ]
@@ -2082,22 +2266,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Cancel user\u0026#39;s account deletion request\nRequires valid user access token\nScope: account",
+        "description": "Cancel user's account deletion request\nRequires valid user access token\nScope: account",
         "operationId": "PublicCancelUserAccountDeletionRequest",
         "parameters": [
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -2105,7 +2291,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Account deletion request cancelled"
           },
           "401": {
             "description": "Unauthorized",
@@ -2120,13 +2306,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2137,19 +2323,19 @@
             "authorization": []
           }
         ],
-        "summary": "Cancel user's account deletion request",
+        "summary": "Cancels a user's pending account deletion request",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/cancel-all",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/cancel-all"
       },
       "post": {
         "consumes": [
           "application/x-www-form-urlencoded"
         ],
-        "description": "Submit user\u0026#39;s account deletion request.\nRequires valid user access token and password\nScope: account\n\n### Request Header: \n- **Content-Type: application/x-www-form-urlencoded**\n",
+        "description": "Submit user's account deletion request.\nRequires valid user access token and password\nScope: account\n\n### Request Header:\n- **Content-Type: application/x-www-form-urlencoded**",
         "operationId": "PublicSubmitUserAccountDeletionRequest",
         "parameters": [
           {
@@ -2160,21 +2346,23 @@
             "type": "string"
           },
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "Language tag",
+            "description": "IETF language tag for the notification email, such as `en` or `fr`.",
             "in": "formData",
             "name": "languageTag",
             "type": "string"
@@ -2185,13 +2373,13 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Account deletion request submitted",
             "schema": {
               "$ref": "#/definitions/models.RequestDeleteResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2209,7 +2397,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2221,7 +2409,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2232,13 +2420,13 @@
             "authorization": []
           }
         ],
-        "summary": "Submit user's account deletion request",
+        "summary": "Submits an account deletion request for the specified user",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/submit",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/submit"
       }
     },
     "/gdpr/public/namespaces/{namespace}/users/{userId}/deletions/status": {
@@ -2246,22 +2434,24 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Retrieve specific user\u0026#39;s account deletion status\nRequires valid user access token\nScope: account",
+        "description": "Retrieve specific user's account deletion status\nRequires valid user access token\nScope: account",
         "operationId": "PublicGetUserAccountDeletionStatus",
         "parameters": [
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM ID of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -2269,7 +2459,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Account deletion status for the specified user",
             "schema": {
               "$ref": "#/definitions/models.DeletionStatus"
             }
@@ -2287,7 +2477,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2298,13 +2488,13 @@
             "authorization": []
           }
         ],
-        "summary": "Retrieve specific user's account deletion status",
+        "summary": "Retrieves the account deletion status for the specified user",
         "tags": [
           "Data Deletion"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/get",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/get"
       }
     },
     "/gdpr/public/namespaces/{namespace}/users/{userId}/requests": {
@@ -2312,34 +2502,38 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get user\u0026#39;s personal data requests\nRequires valid user access token\nScope: account",
+        "description": "Lists personal data requests for the specified user. Supports offset-based pagination using the `limit` and `offset` parameters.",
         "operationId": "PublicGetUserPersonalDataRequests",
         "parameters": [
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "the maximum number of data that may be returned (1...100)",
+            "description": "Number of results to return",
             "in": "query",
             "name": "limit",
-            "type": "integer"
+            "type": "integer",
+            "default": 20
           },
           {
-            "description": "The start position that points to query data",
+            "description": "Number of results to skip for pagination",
             "in": "query",
             "name": "offset",
-            "type": "integer"
+            "type": "integer",
+            "default": 0
           }
         ],
         "produces": [
@@ -2347,13 +2541,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of personal data requests for the specified user",
             "schema": {
               "$ref": "#/definitions/models.UserPersonalDataResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2365,7 +2559,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2376,19 +2570,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get user's personal data requests",
+        "summary": "Retrieves personal data requests for the specified user",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/list",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/list"
       },
       "post": {
         "consumes": [
           "application/x-www-form-urlencoded"
         ],
-        "description": "Submit user\u0026#39;s personal data request.\nScope: account\n\n### Request Header: \n- **Content-Type: application/x-www-form-urlencoded**\n",
+        "description": "Submit personal data retrieval request.\nScope: account\n\n### Request Header: \n- **Content-Type: application/x-www-form-urlencoded**\n",
         "operationId": "PublicRequestDataRetrieval",
         "parameters": [
           {
@@ -2399,21 +2593,23 @@
             "type": "string"
           },
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           {
-            "description": "Language tag",
+            "description": "IETF language tag for the notification email, such as `en` or `fr`.",
             "in": "formData",
             "name": "languageTag",
             "type": "string"
@@ -2424,13 +2620,13 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Personal data retrieval request submitted",
             "schema": {
               "$ref": "#/definitions/models.DataRetrievalResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2442,13 +2638,13 @@
             }
           },
           "429": {
-            "description": "Too Many Requests",
+            "description": "Too many requests",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2459,13 +2655,13 @@
             "authorization": []
           }
         ],
-        "summary": "Submit user's personal data request",
+        "summary": "Submits a personal data retrieval request for the specified user",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/submit",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/submit"
       }
     },
     "/gdpr/public/namespaces/{namespace}/users/{userId}/requests/{requestDate}": {
@@ -2473,15 +2669,16 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Cancel user\u0026#39;s personal data requests\nRequires valid user access token\nScope: account",
+        "description": "Cancel user's personal data requests\nRequires valid user access token\nScope: account",
         "operationId": "PublicCancelUserPersonalDataRequest",
         "parameters": [
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Request date in RFC3339 format",
@@ -2491,11 +2688,12 @@
             "type": "string"
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -2503,7 +2701,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Personal data request cancelled"
           },
           "401": {
             "description": "Unauthorized",
@@ -2512,7 +2710,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2524,7 +2722,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2535,13 +2733,13 @@
             "authorization": []
           }
         ],
-        "summary": "Cancel user's personal data requests",
+        "summary": "Cancels a user's pending personal data request",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/cancel",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/cancel"
       }
     },
     "/gdpr/public/namespaces/{namespace}/users/{userId}/requests/{requestDate}/generate": {
@@ -2549,7 +2747,7 @@
         "consumes": [
           "application/x-www-form-urlencoded"
         ],
-        "description": "Generate personal data download url\nRequires valid user access token\nScope: account\n\n### Request Header: \n- **Content-Type: application/x-www-form-urlencoded**\n",
+        "description": "Generates a download URL for the requested personal data. The caller must be authenticated with a valid user access token.\n\n### Request Header:\n- **Content-Type: application/x-www-form-urlencoded**",
         "operationId": "PublicGeneratePersonalDataURL",
         "parameters": [
           {
@@ -2560,11 +2758,12 @@
             "type": "string"
           },
           {
-            "description": "namespace of the user",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Request date in RFC3339 format",
@@ -2574,11 +2773,12 @@
             "type": "string"
           },
           {
-            "description": "IAM id of the user",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -2586,13 +2786,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Personal data download URL",
             "schema": {
               "$ref": "#/definitions/models.UserDataURL"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2604,13 +2804,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2621,13 +2821,13 @@
             "authorization": []
           }
         ],
-        "summary": "Generate personal data download url",
+        "summary": "Generates a personal data download URL for the specified request",
         "tags": [
           "Data Retrieval"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/generate-download-url",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/generate-download-url"
       }
     },
     "/gdpr/public/users/me/deletions": {
@@ -2642,7 +2842,7 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Account deletion request cancelled"
           },
           "401": {
             "description": "Unauthorized",
@@ -2657,13 +2857,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2674,27 +2874,28 @@
             "authorization": []
           }
         ],
-        "summary": "Cancel my account deletion request",
+        "summary": "Cancels the current user's pending account deletion request",
         "tags": [
           "Data Deletion - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/cancel-all-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/cancel-all-my"
       },
       "post": {
         "consumes": [
           "application/x-www-form-urlencoded"
         ],
-        "description": "Submit an Account Deletion Request authenticated by a platform token.\nRequires a valid access token.\n\nThis endpoint is intended for **in-game use** only and requires a valid platformId and platform token.\nIf a full account is available, use \u0026lt;code\u0026gt;POST /gdpr/public/namespaces/{namespace}/users/{userId}/deletions\u0026lt;/code\u0026gt; instead.\n\n### Request Header: \n- **Content-Type: application/x-www-form-urlencoded**\n",
+        "description": "Submits an account deletion request for the current user. Requires a valid platform ID and platform token; for accounts not linked to a third-party platform, use the namespace-scoped deletion operation instead.",
         "operationId": "PublicSubmitMyAccountDeletionRequest",
         "parameters": [
           {
-            "description": "Platform ID which used to generate current token",
+            "description": "Third-party platform identifier",
             "in": "formData",
             "name": "platformId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Platform token of current logged platform",
@@ -2709,13 +2910,13 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Account deletion request submitted",
             "schema": {
               "$ref": "#/definitions/models.RequestDeleteResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2733,7 +2934,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2745,7 +2946,13 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "Upstream service failed",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2756,13 +2963,13 @@
             "authorization": []
           }
         ],
-        "summary": "Submit my account deletion request",
+        "summary": "Submits an account deletion request for the current user",
         "tags": [
           "Data Deletion - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/submit-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/submit-my"
       }
     },
     "/gdpr/public/users/me/deletions/status": {
@@ -2777,7 +2984,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Account deletion status for the current user",
             "schema": {
               "$ref": "#/definitions/models.DeletionStatus"
             }
@@ -2795,7 +3002,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -2806,13 +3013,13 @@
             "authorization": []
           }
         ],
-        "summary": "Retrieve my account deletion status",
+        "summary": "Retrieves the current user's account deletion status",
         "tags": [
           "Data Deletion - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/get-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/get-my"
       }
     },
     "/gdpr/public/users/me/headless/deletions": {
@@ -2822,6 +3029,14 @@
         ],
         "description": "Submit an Account Deletion Request for headless account scenario (without a password).\n**Typically used by web portal** to invoke headless player GDPR using 3rd platform web authentication.\nRequires a valid access token and a fresh **gdpr_token** cookie (max-age 10 seconds).\nThe gdpr_token is issued by the IAM service during 3rd platform web authentication.\n\nIf a full account is available, use \u0026lt;code\u0026gt;POST /gdpr/public/namespaces/{namespace}/users/{userId}/deletions\u0026lt;/code\u0026gt; instead.\n",
         "operationId": "PublicSubmitMyHeadlessDeletionRequest",
+        "parameters": [
+          {
+            "description": "The gdpr_token, used when the client prefers to send the gdpr_token value in the request instead of using a cookie. Read only when the request has no gdpr_token cookie.",
+            "in": "header",
+            "name": "GDPR-Token",
+            "type": "string"
+          }
+        ],
         "produces": [
           "application/json"
         ],
@@ -2867,8 +3082,8 @@
           "Data Deletion - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-deletion-requests/v1/headless-submit-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-deletion-requests/v1/submit-headless-my"
       }
     },
     "/gdpr/public/users/me/headless/requests": {
@@ -2889,6 +3104,12 @@
             "description": "Language tag for the notification email",
             "in": "formData",
             "name": "languageTag",
+            "type": "string"
+          },
+          {
+            "description": "The gdpr_token, used when the client prefers to send the gdpr_token value in the request instead of using a cookie. Read only when the request has no gdpr_token cookie.",
+            "in": "header",
+            "name": "GDPR-Token",
             "type": "string"
           }
         ],
@@ -2943,8 +3164,8 @@
           "Data Retrieval - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/headless-submit-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/submit-headless-my"
       }
     },
     "/gdpr/public/users/me/headless/requests/{requestDate}/generate": {
@@ -2960,6 +3181,12 @@
             "in": "path",
             "name": "requestDate",
             "required": true,
+            "type": "string"
+          },
+          {
+            "description": "The gdpr_token, used when the client prefers to send the gdpr_token value in the request instead of using a cookie. Read only when the request has no gdpr_token cookie.",
+            "in": "header",
+            "name": "GDPR-Token",
             "type": "string"
           }
         ],
@@ -3020,8 +3247,8 @@
           "Data Retrieval - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/headless-generate-download-url-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/generate-headless-download-url-my"
       }
     },
     "/gdpr/public/users/me/requests": {
@@ -3070,8 +3297,8 @@
           "Data Retrieval - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/list-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/list-my"
       },
       "post": {
         "consumes": [
@@ -3135,6 +3362,12 @@
               "$ref": "#/definitions/response.Error"
             }
           },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "schema": {
@@ -3143,6 +3376,12 @@
           },
           "500": {
             "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3158,8 +3397,8 @@
           "Data Retrieval - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/submit-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/submit-my"
       }
     },
     "/gdpr/public/users/me/requests/{requestDate}": {
@@ -3226,8 +3465,8 @@
           "Data Retrieval - Headless"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/public/user-access-requests/v1/cancel-my",
-        "x-security": []
+        "x-security": [],
+        "x-operationId": "gdpr/public/user-access-requests/v1/cancel-my"
       }
     },
     "/gdpr/s2s/namespaces/{namespace}/deletions/finished": {
@@ -3235,29 +3474,32 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Scope: account\n\nGet list of finished account deletion requests based on the finished time period.\nUnfinished deletion requests will not appear here, i.e. have Status **Request**, **Pending** or **In-Progress**.\n\n**Anonymize userId for deleted account:**\nFor user accounts that have been deleted, the **userId** field in this API will be anonymized automatically after **7 days** from the success deletion. \nThis measure is implemented to ensure compliance with GDPR regulations. Please make sure to synchronize the data from this API before it undergoes anonymization.\n\n---\n## This API for S2S integration purpose only\n",
+        "description": "Lists finished account deletion requests based on the specified time interval. The response excludes requests with status Request, Pending, or In-Progress.\n\nFor deleted accounts, the system anonymizes the user ID in the response.",
         "operationId": "S2SGetListFinishedAccountDeletionRequest",
         "parameters": [
           {
-            "description": "Publisher Namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Finished end time (RFC3339 format, example: 2024-01-01T01:30:59.12Z). Cannot exceed current time. End time is exclusive",
             "in": "query",
             "name": "end",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "description": "Finished start time (RFC3339 format, example: 2024-01-01T01:30:59.12Z). Start time is inclusive",
             "in": "query",
             "name": "start",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           }
         ],
         "produces": [
@@ -3265,13 +3507,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of finished account deletion requests",
             "schema": {
               "$ref": "#/definitions/dto.ListFinishedDataDeletion"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3289,7 +3531,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3300,19 +3542,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get list of finished account deletion requests",
+        "summary": "Lists finished account deletion requests within a time range",
         "tags": [
           "Data Deletion (S2S)"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-deletion-requests-s2s/v1/list-finished",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:S2S:INFORMATION:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-deletion-requests-s2s/v1/list-finished"
       }
     },
     "/gdpr/s2s/namespaces/{namespace}/requests/finished": {
@@ -3320,29 +3562,32 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Scope: account\n\nGet list of finished personal data requests based on the finished time period.\nUnfinished personal data requests will not appear here, i.e. have Status **Pending**, **In-Progress** or **Canceled**.\n\n**Anonymize userId for deleted account:**\nFor user accounts that have been deleted, the **userId** field in this API will be anonymized automatically after **7 days** from the success deletion. \nThis measure is implemented to ensure compliance with GDPR regulations. Please make sure to synchronize the data from this API before it undergoes anonymization.\n\n---\n## This API for S2S integration purpose only\n",
+        "description": "Lists finished personal data requests based on the specified time interval. The response excludes requests with status Pending, In-Progress, or Canceled.\n\nFor deleted accounts, the system anonymizes the user ID in the response.",
         "operationId": "S2SGetListFinishedPersonalDataRequest",
         "parameters": [
           {
-            "description": "Publisher Namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Finished end time (RFC3339 format, example: 2024-01-01T01:30:59.12Z). Cannot exceed current time. End time is exclusive",
             "in": "query",
             "name": "end",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "description": "Finished start time (RFC3339 format, example: 2024-01-01T01:30:59.12Z). Start time is inclusive",
             "in": "query",
             "name": "start",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           }
         ],
         "produces": [
@@ -3350,13 +3595,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List of finished personal data requests",
             "schema": {
               "$ref": "#/definitions/dto.ListFinishedDataRequests"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3374,7 +3619,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3385,19 +3630,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get list of finished personal data requests",
+        "summary": "Lists finished personal data requests within a time range",
         "tags": [
           "Data Retrieval (S2S)"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests-s2s/v1/list-finished",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:S2S:INFORMATION:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests-s2s/v1/list-finished"
       }
     },
     "/gdpr/s2s/namespaces/{namespace}/requests/{requestId}": {
@@ -3405,18 +3650,19 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Scope: account\n\nGet Personal Data Request by Request Id.\nIf the request has been completed, it will return a download url for the data package.\n\n---\n## This API for S2S integration purpose only\n",
+        "description": "Retrieves a personal data request by its ID. When the request is complete, returns a download URL for the data package.",
         "operationId": "S2SGetDataRequestByRequestID",
         "parameters": [
           {
-            "description": "Publisher Namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "Request Id",
+            "description": "Unique identifier of the personal data request.",
             "in": "path",
             "name": "requestId",
             "required": true,
@@ -3428,7 +3674,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Personal data request details, including download URL if complete",
             "schema": {
               "$ref": "#/definitions/dto.S2SDataRequestSummary"
             }
@@ -3440,13 +3686,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3457,19 +3703,19 @@
             "authorization": []
           }
         ],
-        "summary": "Get Personal Data Request by Request Id",
+        "summary": "Retrieves a personal data request by its ID",
         "tags": [
           "Data Retrieval (S2S)"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests-s2s/v1/get",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:S2S:INFORMATION:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests-s2s/v1/get"
       }
     },
     "/gdpr/s2s/namespaces/{namespace}/users/{userId}/deletions": {
@@ -3477,22 +3723,24 @@
         "consumes": [
           "*/*"
         ],
-        "description": "Scope: account\n\nSubmit user\u0026#39;s account deletion request.\n\n**Limitation:** This API only accepts requests with a publisher userId and does not support game userId requests at this time.\n\n---\n## This API for S2S integration purpose only\n\n**Notes:**\n\n1. This API will **not send GDPR email notification** both for player and admin notification.\n2. This API will **perform account deletion immediately** without GDPR grace period (i.e. 28 days grace period).",
+        "description": "Submits an account deletion request for the specified user. The service accepts only publisher user IDs, not game user IDs.",
         "operationId": "S2SSubmitUserAccountDeletionRequest",
         "parameters": [
           {
-            "description": "Publisher Namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "Publisher User Id",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -3500,7 +3748,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Account deletion request submitted",
             "schema": {
               "$ref": "#/definitions/models.S2SRequestDeleteResponse"
             }
@@ -3518,7 +3766,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3530,7 +3778,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3541,19 +3789,19 @@
             "authorization": []
           }
         ],
-        "summary": "Submit user's account deletion request",
+        "summary": "Submits a user's account deletion request via server-to-server",
         "tags": [
           "Data Deletion (S2S)"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-deletion-requests-s2s/v1/submit",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:S2S:INFORMATION:USER [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-deletion-requests-s2s/v1/submit"
       }
     },
     "/gdpr/s2s/namespaces/{namespace}/users/{userId}/requests": {
@@ -3561,22 +3809,24 @@
         "consumes": [
           "*/*"
         ],
-        "description": "Scope: account\n\nSubmit user\u0026#39;s personal data request.\n\n**Limitation:** This API only accepts requests with a publisher userId and does not support game userId requests at this time.\n\n---\n## This API for S2S integration purpose only\n\n**Notes:**\n\n1. This API will **not send GDPR email notification** both for player and admin notification.\n",
+        "description": "Submits a personal data retrieval request for the specified user. The service accepts only publisher user IDs, not game user IDs.",
         "operationId": "S2SRequestDataRetrieval",
         "parameters": [
           {
-            "description": "Publisher Namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
-            "description": "Publisher User Id",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -3584,13 +3834,13 @@
         ],
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Personal data retrieval request submitted",
             "schema": {
               "$ref": "#/definitions/models.S2SDataRetrievalResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3602,13 +3852,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3619,19 +3869,19 @@
             "authorization": []
           }
         ],
-        "summary": "Submit user's personal data request",
+        "summary": "Submits a personal data retrieval request via server-to-server",
         "tags": [
           "Data Retrieval (S2S)"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests-s2s/v1/submit",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:S2S:INFORMATION:USER [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests-s2s/v1/submit"
       }
     },
     "/gdpr/s2s/namespaces/{namespace}/users/{userId}/requests/{requestDate}/generate": {
@@ -3639,29 +3889,32 @@
         "consumes": [
           "*/*"
         ],
-        "description": "Scope: account\n\nGenerate personal data download url.\n\n**Limitation:** This API only accepts requests with a publisher userId and does not support game userId requests at this time.\n\n---\n## This API for S2S integration purpose only\n",
+        "description": "Generates a download URL for the requested personal data. The service accepts only publisher user IDs, not game user IDs.",
         "operationId": "S2SGeneratePersonalDataURL",
         "parameters": [
           {
-            "description": "Publisher Namespace",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           {
             "description": "Request date in RFC3339 format",
             "in": "path",
             "name": "requestDate",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
-            "description": "Publisher User Id",
+            "description": "AccelByte user ID",
             "in": "path",
             "name": "userId",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "produces": [
@@ -3669,13 +3922,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Personal data download URL",
             "schema": {
               "$ref": "#/definitions/models.S2SUserDataURL"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3687,13 +3940,13 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not found",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3704,19 +3957,19 @@
             "authorization": []
           }
         ],
-        "summary": "Generate personal data download url",
+        "summary": "Generates a personal data download URL via server-to-server",
         "tags": [
           "Data Retrieval (S2S)"
         ],
         "x-errorCodes": {},
-        "x-operationid": "gdpr/admin/user-access-requests-s2s/v1/generate-download-url",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:S2S:INFORMATION:USER [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "gdpr/admin/user-access-requests-s2s/v1/generate-download-url"
       }
     }
   },
@@ -3724,23 +3977,24 @@
     "dto.ExtendConfigDTO": {
       "properties": {
         "appName": {
-          "description": "extend app name",
+          "description": "Extend app name",
           "type": "string"
         },
         "namespace": {
-          "description": "extend app namespace",
+          "description": "Extend app namespace",
           "type": "string"
         }
       },
       "required": [
         "appName",
         "namespace"
-      ]
+      ],
+      "description": "Configuration for an Extend app, including its name and namespace."
     },
     "dto.FinishedDataDeletion": {
       "properties": {
         "failedMessage": {
-          "description": "Failed message if status is Failed",
+          "description": "Error message describing the cause of failure. Present only when the request has failed.",
           "type": "string"
         },
         "finishedDate": {
@@ -3756,7 +4010,7 @@
           "x-nullable": false
         },
         "status": {
-          "description": "Status of request",
+          "description": "Current status of the deletion request. Valid values: Completed, Failed.",
           "enum": [
             "Completed",
             "Failed"
@@ -3764,8 +4018,10 @@
           "type": "string"
         },
         "userId": {
-          "description": "User Id. This userId will be anonymized automatically after 7 days from the **Success** deletion",
-          "type": "string"
+          "description": "AccelByte user ID of the deleted account. The system anonymizes this field automatically 7 days after successful deletion.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -3773,38 +4029,41 @@
         "requestDate",
         "status",
         "userId"
-      ]
+      ],
+      "description": "Completed or failed account deletion request with its status and timestamps."
     },
     "dto.FinishedDataRequest": {
       "properties": {
         "dataExpirationDate": {
-          "description": "The expiration date of generated data, it was 28 days after finishedDate. Available only if the status is Completed",
+          "description": "Date when the generated data package expires, 28 days after the completion date. Present only when the request has completed. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": true
         },
         "failedMessage": {
-          "description": "Failed message if status is Failed",
+          "description": "Error message describing the cause of failure. Present only when the request has failed.",
           "type": "string"
         },
         "finishedDate": {
-          "description": "Finished date",
+          "description": "Timestamp when the service completed processing the data request. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "requestDate": {
-          "description": "Request date",
+          "description": "Timestamp of the data request submission. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "requestId": {
-          "description": "Request id",
-          "type": "string"
+          "description": "Unique identifier of the personal data request.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "status": {
-          "description": "Status of request",
+          "description": "Current status of the data request. Valid values: Completed, Failed.",
           "enum": [
             "Completed",
             "Failed"
@@ -3812,7 +4071,10 @@
           "type": "string"
         },
         "userId": {
-          "type": "string"
+          "description": "AccelByte user ID of the requesting user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -3821,11 +4083,13 @@
         "requestId",
         "status",
         "userId"
-      ]
+      ],
+      "description": "Completed or failed personal data request with request metadata and status."
     },
     "dto.ListFinishedDataDeletion": {
       "properties": {
         "data": {
+          "description": "Array of finished account deletion records.",
           "items": {
             "$ref": "#/definitions/dto.FinishedDataDeletion"
           },
@@ -3834,11 +4098,13 @@
       },
       "required": [
         "data"
-      ]
+      ],
+      "description": "Paginated list of finished account deletion requests."
     },
     "dto.ListFinishedDataRequests": {
       "properties": {
         "data": {
+          "description": "Array of finished personal data request records.",
           "items": {
             "$ref": "#/definitions/dto.FinishedDataRequest"
           },
@@ -3847,68 +4113,87 @@
       },
       "required": [
         "data"
-      ]
+      ],
+      "description": "Paginated list of finished personal data requests."
     },
     "dto.PlatformAccountClosureClientRequest": {
       "properties": {
         "bpCert": {
-          "description": "required for xbox",
+          "description": "Required for xbox",
           "type": "string"
         },
         "bpCertFileName": {
-          "description": "required for xbox",
+          "description": "Required for xbox",
           "type": "string"
         },
         "clientId": {
-          "description": "required for psn",
-          "type": "string"
+          "description": "Required for psn",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "password": {
-          "description": "required for xbox",
+          "description": "Required for xbox",
           "type": "string"
         },
         "publisherKey": {
-          "description": "required for steam",
+          "description": "Required for steam",
           "type": "string"
         },
         "sandboxId": {
-          "description": "required for xbox",
-          "type": "string"
+          "description": "Required for xbox",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "secret": {
-          "description": "required for psn",
+          "description": "Required for psn",
           "type": "string"
         }
-      }
+      },
+      "description": "Platform-specific credentials for configuring account closure. Required fields vary by platform."
     },
     "dto.PlatformAccountClosureClientResponse": {
       "properties": {
         "bpCertExpireAt": {
+          "description": "Xbox Business Partner certificate expiry timestamp, in Unix epoch milliseconds.",
           "format": "int64",
           "type": "integer"
         },
         "bpCertFileName": {
+          "description": "Name of the Xbox Business Partner certificate file.",
           "type": "string"
         },
         "clientId": {
-          "type": "string"
+          "description": "PSN client ID used for account closure.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "namespace": {
+          "description": "Namespace the account closure configuration belongs to.",
           "type": "string"
         },
         "platform": {
+          "description": "Platform identifier for this configuration, such as steamnetwork, xbox, or psn.",
           "type": "string"
         },
         "publisherKey": {
+          "description": "Steam publisher key used for account closure.",
           "type": "string"
         },
         "sandboxId": {
-          "type": "string"
+          "description": "Xbox sandbox ID used for account closure.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "secret": {
+          "description": "PSN client secret used for account closure.",
           "type": "string"
         },
         "updatedAt": {
+          "description": "Timestamp when this configuration was last updated (Unix epoch milliseconds).",
           "format": "int64",
           "type": "integer"
         }
@@ -3917,11 +4202,13 @@
         "namespace",
         "platform",
         "updatedAt"
-      ]
+      ],
+      "description": "Platform account closure client configuration, including platform-specific credentials and metadata."
     },
     "dto.PlatformAccountClosureClientsResponse": {
       "properties": {
         "data": {
+          "description": "Array of platform account closure client configurations.",
           "items": {
             "$ref": "#/definitions/dto.PlatformAccountClosureClientResponse"
           },
@@ -3930,18 +4217,23 @@
       },
       "required": [
         "data"
-      ]
+      ],
+      "description": "List of platform account closure client configurations."
     },
     "dto.PlatformAccountClosureMockRequest": {
       "properties": {
         "platformUserId": {
-          "type": "string"
+          "description": "Platform user ID to simulate account closure for.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "sandbox": {
+          "description": "Sandbox environment identifier for the platform.",
           "type": "string"
         },
         "startImmediately": {
-          "description": "start the account closure process immediately",
+          "description": "Start the account closure process immediately",
           "type": "boolean",
           "x-omitempty": false
         }
@@ -3950,16 +4242,17 @@
         "platformUserId",
         "sandbox",
         "startImmediately"
-      ]
+      ],
+      "description": "Mock closure request for testing the platform account closure flow."
     },
     "dto.S2SDataRequestSummary": {
       "properties": {
         "failedMessage": {
-          "description": "Failed message if status is Failed",
+          "description": "Error message describing the cause of failure. Present only when the request has failed.",
           "type": "string"
         },
         "status": {
-          "description": "Status of the request",
+          "description": "Current status of the data request. Valid values: Canceled, Completed, Failed, In-Progress, Pending.",
           "enum": [
             "Canceled",
             "Completed",
@@ -3970,18 +4263,20 @@
           "type": "string"
         },
         "url": {
-          "description": "Download url if status is Completed",
-          "type": "string"
+          "description": "Download URL for the data package. Present only when the request has completed.",
+          "type": "string",
+          "format": "uri"
         }
       },
       "required": [
         "status"
-      ]
+      ],
+      "description": "Summary of a personal data request status and download URL for server-to-server use."
     },
     "dto.ServiceConfigDTO": {
       "properties": {
         "protocol": {
-          "description": "protocol type",
+          "description": "Communication protocol for the service. Valid values: EVENT, GRPC.",
           "enum": [
             "EVENT",
             "GRPC"
@@ -3989,39 +4284,43 @@
           "type": "string"
         },
         "skipAck": {
-          "description": "skip waiting for ack event from this service, used in \"EVENT\" protocol only.",
+          "description": "Skip waiting for ack event from this service, used in \"EVENT\" protocol only.",
           "type": "boolean",
           "x-omitempty": false
         },
         "url": {
-          "description": "url of the service with port number, required in \"GRPC\" protocol",
-          "type": "string"
+          "description": "Url of the service with port number, required in \"GRPC\" protocol",
+          "type": "string",
+          "format": "uri"
         }
       },
       "required": [
         "protocol"
-      ]
+      ],
+      "description": "Service configuration specifying the protocol and URL for GDPR data operations."
     },
     "dto.ServiceConfigurationDTO": {
       "properties": {
         "extendConfig": {
           "$ref": "#/definitions/dto.ExtendConfigDTO",
-          "description": "extend configuration detail, required when \"type\" is \"EXTEND\""
+          "description": "Extend configuration detail, required when \"type\" is \"EXTEND\""
         },
         "id": {
-          "description": "service id",
-          "type": "string"
+          "description": "Service id",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "package": {
-          "description": "associated AccelByte package (e.g., foundations, online, multiplayer)",
+          "description": "Associated AccelByte package (e.g., foundations, online, multiplayer)",
           "type": "string"
         },
         "serviceConfig": {
           "$ref": "#/definitions/dto.ServiceConfigDTO",
-          "description": "service configuration detail, required when \"type\" is \"SERVICE\""
+          "description": "Service configuration detail, required when \"type\" is \"SERVICE\""
         },
         "type": {
-          "description": "service type",
+          "description": "Service type",
           "enum": [
             "EXTEND",
             "SERVICE"
@@ -4032,12 +4331,13 @@
       "required": [
         "id",
         "type"
-      ]
+      ],
+      "description": "Configuration for a registered service handling GDPR data retrieval or deletion operations."
     },
     "dto.ServiceConfigurationUpdateRequest": {
       "properties": {
         "services": {
-          "description": "list of services",
+          "description": "List of service configurations to register or update.",
           "items": {
             "$ref": "#/definitions/dto.ServiceConfigurationDTO"
           },
@@ -4046,12 +4346,13 @@
       },
       "required": [
         "services"
-      ]
+      ],
+      "description": "Request body for updating registered service configurations."
     },
     "dto.ServicesConfigurationResponse": {
       "properties": {
         "services": {
-          "description": "list of services",
+          "description": "List of registered service configurations.",
           "items": {
             "$ref": "#/definitions/dto.ServiceConfigurationDTO"
           },
@@ -4060,11 +4361,13 @@
       },
       "required": [
         "services"
-      ]
+      ],
+      "description": "Registered service configurations for the namespace."
     },
     "dto.UserPlatformAccountClosureHistoriesResponse": {
       "properties": {
         "data": {
+          "description": "Array of platform account closure history records.",
           "items": {
             "$ref": "#/definitions/dto.UserPlatformAccountClosureHistory"
           },
@@ -4077,28 +4380,39 @@
       "required": [
         "data",
         "pagination"
-      ]
+      ],
+      "description": "Paginated list of platform account closure histories for a user."
     },
     "dto.UserPlatformAccountClosureHistory": {
       "properties": {
         "closedDate": {
+          "description": "Timestamp when the platform closed the account, in Unix epoch milliseconds.",
           "format": "int64",
           "type": "integer"
         },
         "environment": {
+          "description": "AccelByte environment where the closure occurred.",
           "type": "string"
         },
         "namespace": {
+          "description": "Namespace the account closure belongs to.",
           "type": "string"
         },
         "platform": {
+          "description": "Platform identifier of the closed account, such as steamnetwork, xbox, or psn.",
           "type": "string"
         },
         "platformUserId": {
-          "type": "string"
+          "description": "User identifier on the third-party platform for the closed account.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "userId": {
-          "type": "string"
+          "description": "AccelByte user ID of the closed account.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -4108,29 +4422,35 @@
         "platform",
         "platformUserId",
         "userId"
-      ]
+      ],
+      "description": "Record of a user's platform account closure event."
     },
     "dto.XboxBPCertValidationRequest": {
       "properties": {
         "bpCert": {
+          "description": "Xbox Business Partner certificate file contents.",
           "type": "string"
         },
         "password": {
+          "description": "Password to decrypt the Xbox Business Partner certificate.",
           "type": "string"
         }
       },
       "required": [
         "bpCert",
         "password"
-      ]
+      ],
+      "description": "Request body for validating an Xbox Business Partner certificate."
     },
     "dto.XboxBPCertValidationResponse": {
       "properties": {
         "expirationDate": {
+          "description": "Certificate expiry timestamp, in Unix epoch milliseconds.",
           "format": "int64",
           "type": "integer"
         },
         "expired": {
+          "description": "Whether the certificate has expired.",
           "type": "boolean",
           "x-omitempty": false
         }
@@ -4138,49 +4458,65 @@
       "required": [
         "expirationDate",
         "expired"
-      ]
+      ],
+      "description": "Result of Xbox Business Partner certificate validation."
     },
     "models.DataRetrievalResponse": {
       "properties": {
         "Namespace": {
-          "description": "Publisher Namespace",
+          "description": "Namespace the request belongs to.",
           "type": "string"
         },
         "RequestDate": {
+          "description": "Timestamp of the personal data request. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "UserID": {
-          "description": "Publisher User Id",
-          "type": "string"
+          "description": "AccelByte user ID of the requesting user.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
         "Namespace",
         "RequestDate",
         "UserID"
-      ]
+      ],
+      "description": "Personal data retrieval request confirmation with namespace and user details."
     },
     "models.DeletionData": {
       "properties": {
         "DisplayName": {
+          "description": "User's display name at the time of the deletion request.",
           "type": "string"
         },
         "RequestDate": {
+          "description": "Timestamp of the deletion request submission. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "Status": {
+          "description": "Current status of the deletion request. Valid values: Completed, Failed, In-Progress, Pending, Request.",
+          "enum": [
+            "Completed",
+            "Failed",
+            "In-Progress",
+            "Pending",
+            "Request"
+          ],
           "type": "string"
         },
         "UniqueDisplayName": {
+          "description": "User's unique display name at the time of the deletion request.",
           "type": "string"
         },
         "UserID": {
-          "description": "Publisher User Id",
-          "type": "string"
+          "description": "AccelByte user ID of the account submitted for deletion.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -4189,31 +4525,46 @@
         "Status",
         "UniqueDisplayName",
         "UserID"
-      ]
+      ],
+      "description": "Account deletion request record with user identity and request status."
     },
     "models.DeletionStatus": {
       "properties": {
         "DeletionDate": {
-          "type": "string"
+          "description": "Scheduled timestamp for account deletion. Format: ISO 8601.",
+          "type": "string",
+          "format": "date-time"
         },
         "DeletionStatus": {
+          "description": "Whether the account is currently scheduled for deletion.",
           "type": "boolean",
           "x-omitempty": false
         },
         "DisplayName": {
+          "description": "User's display name.",
           "type": "string"
         },
         "ExecutionDate": {
+          "description": "Timestamp when the system executed the account deletion. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": true
         },
         "Status": {
+          "description": "Current status of the deletion process. Valid values: Completed, Failed, In-Progress, Pending, Request.",
+          "enum": [
+            "Completed",
+            "Failed",
+            "In-Progress",
+            "Pending",
+            "Request"
+          ],
           "type": "string"
         },
         "UserID": {
-          "description": "Publisher User Id",
-          "type": "string"
+          "description": "AccelByte user ID of the account.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -4222,11 +4573,13 @@
         "DisplayName",
         "Status",
         "UserID"
-      ]
+      ],
+      "description": "Current deletion status for a user's account, including scheduled and execution dates."
     },
     "models.ListDeletionDataResponse": {
       "properties": {
         "Data": {
+          "description": "Deletion data records for the queried users.",
           "items": {
             "$ref": "#/definitions/models.DeletionData"
           },
@@ -4239,11 +4592,13 @@
       "required": [
         "Data",
         "Paging"
-      ]
+      ],
+      "description": "Paginated list of account deletion data records."
     },
     "models.ListPersonalDataResponse": {
       "properties": {
         "Data": {
+          "description": "Personal data records for the queried users.",
           "items": {
             "$ref": "#/definitions/models.PersonalData"
           },
@@ -4256,20 +4611,25 @@
       "required": [
         "Data",
         "Paging"
-      ]
+      ],
+      "description": "Paginated list of personal data records."
     },
     "models.Pagination": {
       "properties": {
         "First": {
+          "description": "URL to the first page of results.",
           "type": "string"
         },
         "Last": {
+          "description": "URL to the last page of results.",
           "type": "string"
         },
         "Next": {
+          "description": "URL to the next page of results.",
           "type": "string"
         },
         "Previous": {
+          "description": "URL to the previous page of results.",
           "type": "string"
         }
       },
@@ -4278,19 +4638,23 @@
         "Last",
         "Next",
         "Previous"
-      ]
+      ],
+      "description": "Cursor links for navigating paginated result sets."
     },
     "models.PersonalData": {
       "properties": {
         "DataExpirationDate": {
+          "description": "Timestamp when the personal data download URL expires. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "DisplayName": {
+          "description": "User's display name.",
           "type": "string"
         },
         "RequestDate": {
+          "description": "Timestamp of the personal data request submission. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
@@ -4299,19 +4663,31 @@
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Map of service names to error messages encountered during data retrieval.",
           "type": "object"
         },
         "ServiceStatuses": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Map of service names to their data retrieval status.",
           "type": "object"
         },
         "Status": {
+          "description": "Status of the personal data request. Valid values: Canceled, Completed, Failed, In-Progress, Pending.",
+          "enum": [
+            "Canceled",
+            "Completed",
+            "Failed",
+            "In-Progress",
+            "Pending"
+          ],
           "type": "string"
         },
         "UserID": {
-          "type": "string"
+          "description": "AccelByte user ID of the account.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -4322,39 +4698,50 @@
         "ServiceStatuses",
         "Status",
         "UserID"
-      ]
+      ],
+      "description": "Personal data request record for a user, including request status and per-service results."
     },
     "models.RequestDeleteResponse": {
       "properties": {
         "Namespace": {
-          "description": "Publisher Namespace",
+          "description": "Namespace the deletion request belongs to.",
           "type": "string"
         },
         "UserID": {
-          "description": "Publisher User Id",
-          "type": "string"
+          "description": "AccelByte user ID of the account scheduled for deletion.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
         "Namespace",
         "UserID"
-      ]
+      ],
+      "description": "Confirmation of a submitted account deletion request, identifying the affected user and namespace."
     },
     "models.S2SDataRetrievalResponse": {
       "properties": {
         "namespace": {
+          "description": "Namespace the data retrieval request belongs to.",
           "type": "string"
         },
         "requestDate": {
+          "description": "Timestamp of the data retrieval request submission. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "requestId": {
-          "type": "string"
+          "description": "Unique identifier for the data retrieval request.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         },
         "userId": {
-          "type": "string"
+          "description": "AccelByte user ID of the account.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
@@ -4362,56 +4749,77 @@
         "requestDate",
         "requestId",
         "userId"
-      ]
+      ],
+      "description": "Confirmation of a submitted S2S personal data retrieval request, including the assigned request ID."
     },
     "models.S2SRequestDeleteResponse": {
       "properties": {
         "namespace": {
+          "description": "Namespace the deletion request belongs to.",
           "type": "string"
         },
         "userId": {
-          "type": "string"
+          "description": "AccelByte user ID of the account scheduled for deletion.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         }
       },
       "required": [
         "namespace",
         "userId"
-      ]
+      ],
+      "description": "Confirmation of a submitted S2S account deletion request, identifying the affected user and namespace."
     },
     "models.S2SUserDataURL": {
       "properties": {
         "url": {
-          "description": "Download url if status is Completed",
-          "type": "string"
+          "description": "Download URL for the user's personal data, available when the request has completed.",
+          "type": "string",
+          "format": "uri"
         }
       },
       "required": [
         "url"
-      ]
+      ],
+      "description": "Download URL for a user's personal data package, available once the retrieval request completes."
     },
     "models.UserDataURL": {
       "properties": {
         "URL": {
-          "type": "string"
+          "description": "Download URL for the user's personal data.",
+          "type": "string",
+          "format": "uri"
         }
       },
       "required": [
         "URL"
-      ]
+      ],
+      "description": "Download URL for a user's personal data package."
     },
     "models.UserPersonalData": {
       "properties": {
         "DataExpirationDate": {
+          "description": "Timestamp when the personal data download URL expires. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "RequestDate": {
+          "description": "Timestamp of the personal data request submission. Format: ISO 8601.",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "Status": {
+          "description": "Status of the personal data request. Valid values: Canceled, Completed, Failed, In-Progress, Pending.",
+          "enum": [
+            "Canceled",
+            "Completed",
+            "Failed",
+            "In-Progress",
+            "Pending"
+          ],
           "type": "string"
         }
       },
@@ -4419,11 +4827,13 @@
         "DataExpirationDate",
         "RequestDate",
         "Status"
-      ]
+      ],
+      "description": "Personal data request record for the current user, including request status and download URL expiry date."
     },
     "models.UserPersonalDataResponse": {
       "properties": {
         "Data": {
+          "description": "Personal data request records for the current user.",
           "items": {
             "$ref": "#/definitions/models.UserPersonalData"
           },
@@ -4436,28 +4846,33 @@
       "required": [
         "Data",
         "Paging"
-      ]
+      ],
+      "description": "Paginated list of personal data request records for the current user."
     },
     "response.Error": {
       "properties": {
         "errorCode": {
+          "description": "AccelByte error code identifying the specific error condition.",
           "format": "int32",
           "type": "integer"
         },
         "errorMessage": {
+          "description": "Human-readable description of the error.",
           "type": "string"
         },
         "messageVariables": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Key-value pairs providing context for the error message.",
           "type": "object"
         }
       },
       "required": [
         "errorCode",
         "errorMessage"
-      ]
+      ],
+      "description": "Standard error response returned when an operation fails."
     }
   },
   "x-docs": {
@@ -4466,11 +4881,11 @@
     "path": "/gdpr/apidocs/api.json"
   },
   "x-version": {
-    "buildDate": "2026-07-02T23:19:56+00:00",
-    "gitHash": "2f07d439ace2bf3dcc678621901c7a08007dfc62",
-    "name": "justice-gdpr-service",
+    "buildDate": "2026-12-03T08:23:31+00:00",
+    "gitHash": "6524ae2e8322758228a082ac0046b83a25db19a1",
+    "name": "gdpr",
     "realm": "staging",
-    "version": "2.24.0",
-    "version-roles-seeding": "1.2.82"
+    "version": "2.28.0",
+    "version-roles-seeding": "1.3.11"
   }
 }

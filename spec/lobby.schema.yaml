@@ -1,7 +1,24 @@
 info:
   title: justice-lobby-ws-service
-  version: 3.35.0
+  version: 3.35.2
 swagger: "2.0"
+x-skip-types: false
+# ── OPEN QUESTION FOR THE CODEGEN OWNER: list fields are typed `array<string>` ─────────────
+# The lobby wire format is NOT JSON. It is `key: value` line-oriented text produced by hand-written
+# Sprintf code in justice-lobby-server/pkg/utils/parser/marshaller.go. A list field is sent
+# as ONE text value in one of these shapes, never as a JSON array:
+#   * presence lists (friendsStatusResponse: friendsId, availability, activity, platform,
+#     lastSeenAt):  `[a,b,c,]`  - bracket-wrapped, comma-joined, TRAILING comma kept.
+#   * party lists (members, invitees in partyDataUpdateNotif and the party responses):
+#     `[a, b]` style, joined with ", " by the backend.
+# The spec declares these as `type: array, items: string` (see git history: commits
+# "lobby availability is a string ..." and "lobby party list fields are arrays ..."), so the
+# generated parser must split the bracketed text itself. The original reason for typing them
+# as arrays is not recorded anywhere in this repo. Decide: keep `array` and make the codegen
+# parse the bracket/comma form (trim the trailing comma, treat the `nil` placeholder the
+# backend writes for empty activity/platform as empty), or retype as `string`.
+# Do not change either way without checking the SDK parsers.
+#
 definitions:
   acceptFriendsNotif:
     properties:
@@ -29,6 +46,8 @@ definitions:
         type: integer
       id:
         type: string
+      friendId:
+        type: string
     type: object
     x-pair: acceptFriendsRequest
     x-tag: Friends
@@ -44,7 +63,7 @@ definitions:
     x-type: notification
   blockPlayerRequest:
     properties:
-      blockUserId:
+      blockedUserId:
         type: string
       id:
         type: string
@@ -53,14 +72,14 @@ definitions:
     required:
     - id
     - namespace
-    - blockUserId
+    - blockedUserId
     type: object
     x-pair: blockPlayerResponse
     x-tag: Friends
     x-type: request
   blockPlayerResponse:
     properties:
-      blockUserId:
+      blockedUserId:
         type: string
       code:
         type: integer
@@ -98,6 +117,8 @@ definitions:
         type: integer
       id:
         type: string
+      friendId:
+        type: string
     type: object
     x-pair: cancelFriendsRequest
     x-tag: Friends
@@ -113,7 +134,7 @@ definitions:
     required:
     - id
     - gameMode
-    - isTempParty
+    - isTempParty  # BE-IGNORES: backend does not read/enforce this (read, but optional: defaults to false when missing/unparsable)
     type: object
     x-pair: cancelMatchmakingResponse
     x-tag: Matchmaking
@@ -124,8 +145,34 @@ definitions:
         type: integer
       id:
         type: string
+      ticketId:
+        type: string
     type: object
     x-pair: cancelMatchmakingRequest
+    x-tag: Matchmaking
+    x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  changeRegionRequest:
+    properties:
+      id:
+        type: string
+      region:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: changeRegionResponse
+    x-tag: Matchmaking
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  changeRegionResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+    type: object
+    x-pair: changeRegionRequest
     x-tag: Matchmaking
     x-type: response
   channelChatNotif:
@@ -142,26 +189,85 @@ definitions:
     type: object
     x-tag: Channel Chat
     x-type: notification
-  clientResetRequest:
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  clearMatchmakingResponse:
     properties:
-      namespace:
+      code:
+        type: integer
+      id:
         type: string
-      userId:
+    type: object
+    x-pair: clearPartyMatchmakingRequest
+    x-tag: Matchmaking
+    x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  clearPartyMatchmakingRequest:
+    properties:
+      id:
+        type: string
+      partyID:
         type: string
     required:
-    - userId
-    - namespace
+    - id
     type: object
-    x-tag: Lobby
+    x-pair: clearMatchmakingResponse
+    x-tag: Matchmaking
     x-type: request
   connectNotif:
     properties:
       lobbySessionID:
         type: string
+      loginType:
+        type: string
+      reconnectFromCode:
+        type: integer
+      sequenceID:
+        type: integer
+        format: int64
+      sequenceNumber:
+        type: integer
+        format: int64
     type: object
     x-tag: Server Messages
     x-type: notification
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  createDSRequest:
+    properties:
+      id:
+        type: string
+      matchId:
+        type: string
+      gameMode:
+        type: string
+      serverName:
+        type: string
+      clientVersion:
+        type: string
+      region:
+        type: string
+      deployment:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: createDSResponse
+    x-tag: DSM
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  # BE-MISSING: no response struct or marshaller in justice-lobby-server (type constant only); may be deprecated/removed - generator owner to decide.
+  createDSResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+    type: object
+    x-pair: createDSRequest
+    x-tag: DSM
+    x-type: response
+  # BE-MISSING: internal event, never marshalled; may be deprecated/removed - generator owner to decide.
   disconnectNotif:
+    description: Internal backend event; never marshalled to the wire.
     properties:
       connectionId:
         type: string
@@ -172,7 +278,7 @@ definitions:
     x-type: notification
   dsNotif:
     properties:
-      alternateIps:
+      alternateIPs:
         type: array
         items:
           type: string
@@ -180,7 +286,7 @@ definitions:
         type: string
       deployment:
         type: string
-      gameVersion:
+      serverVersion:
         type: string
       imageVersion:
         type: string
@@ -188,8 +294,10 @@ definitions:
         type: string
       isOK:
         type: boolean
+      # BE-MISMATCH: not emitted by marshalDSNotif
       isOverrideGameVersion:
         type: boolean
+      # BE-MISMATCH: not emitted by marshalDSNotif
       lastUpdate:
         type: string
       matchId:
@@ -212,6 +320,7 @@ definitions:
         type: string
       region:
         type: string
+      # BE-MISMATCH: not emitted by marshalDSNotif
       sessionId:
         type: string
       status:
@@ -223,10 +332,18 @@ definitions:
     properties:
       message:
         type: string
+      id:
+        type: string
+      requestType:
+        type: string
+      code:
+        type: integer
     type: object
     x-tag: Server Messages
     x-type: notification
+  # BE-MISSING: internal event, never marshalled; may be deprecated/removed - generator owner to decide.
   exitAllChannel:
+    description: Internal backend event; never marshalled to the wire.
     properties:
       namespace:
         type: string
@@ -256,17 +373,20 @@ definitions:
           type: string
       code:
         type: integer
-      friendIds:
+      friendsId:
         type: array
         items:
           type: string
       id:
         type: string
+      platform:
+        type: array
+        items:
+          type: string
       lastSeenAt:
         type: array
         items:
           type: string
-          format: date-time
     type: object
     x-pair: friendsStatusRequest
     x-tag: Presence
@@ -295,6 +415,32 @@ definitions:
     x-pair: getAllSessionAttributeRequest
     x-tag: Session Attribute
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  getBlockedPlayerRequest:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: getBlockedPlayerResponse
+    x-tag: Friends
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  getBlockedPlayerResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      blockedUserIds:
+        type: array
+        items:
+          type: string
+    type: object
+    x-pair: getBlockedPlayerRequest
+    x-tag: Friends
+    x-type: response
   getFriendshipStatusRequest:
     properties:
       friendId:
@@ -312,9 +458,12 @@ definitions:
     properties:
       code:
         type: integer
+      # BE values: not friend, outgoing, incoming, friend
       friendshipStatus:
         type: string
       id:
+        type: string
+      friendId:
         type: string
     type: object
     x-pair: getFriendshipStatusRequest
@@ -348,6 +497,7 @@ definitions:
   heartbeat:
     type: object
     x-tag: Server Messages
+    x-type: notification
   joinDefaultChannelRequest:
     properties:
       id:
@@ -386,7 +536,7 @@ definitions:
         type: integer
       id:
         type: string
-      userIds:
+      friendsId:
         type: array
         items:
           type: string
@@ -394,15 +544,46 @@ definitions:
     x-pair: listIncomingFriendsRequest
     x-tag: Friends
     x-type: response
-  listOfFriendsRequest:
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  listIncomingFriendsWithTimeRequest:
     properties:
-      friendId:
-        type: string
       id:
         type: string
     required:
     - id
-    - friendId
+    type: object
+    x-pair: listIncomingFriendsWithTimeResponse
+    x-tag: Friends
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  listIncomingFriendsWithTimeResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      # wire: JSON-encoded array in one text value (json.Marshal), not the bracket form used by friendsId
+      data:
+        type: array
+        items:
+          type: object
+          properties:
+            friendId:
+              type: string
+            requestedAt:
+              type: string
+              format: date-time
+    type: object
+    x-pair: listIncomingFriendsWithTimeRequest
+    x-tag: Friends
+    x-type: response
+  listOfFriendsRequest:
+    description: Lists the caller's own friends. Backend (unmarshalListOfFriends) reads no body fields, so no friend id is sent.
+    properties:
+      id:
+        type: string
+    required:
+    - id
     type: object
     x-pair: listOfFriendsResponse
     x-tag: Friends
@@ -411,7 +592,7 @@ definitions:
     properties:
       code:
         type: integer
-      friendIds:
+      friendsId:
         type: array
         items:
           type: string
@@ -421,15 +602,6 @@ definitions:
     x-pair: listOfFriendsRequest
     x-tag: Friends
     x-type: response
-  listOnlineFriendsRequest:
-    properties:
-      id:
-        type: string
-    required:
-    - id
-    type: object
-    x-tag: Presence
-    x-type: request
   listOutgoingFriendsRequest:
     properties:
       id:
@@ -444,7 +616,7 @@ definitions:
     properties:
       code:
         type: integer
-      friendIds:
+      friendsId:
         type: array
         items:
           type: string
@@ -452,6 +624,39 @@ definitions:
         type: string
     type: object
     x-pair: listOutgoingFriendsRequest
+    x-tag: Friends
+    x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  listOutgoingFriendsWithTimeRequest:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: listOutgoingFriendsWithTimeResponse
+    x-tag: Friends
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  listOutgoingFriendsWithTimeResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      # wire: JSON-encoded array in one text value (json.Marshal), not the bracket form used by friendsId
+      data:
+        type: array
+        items:
+          type: object
+          properties:
+            friendId:
+              type: string
+            requestedAt:
+              type: string
+              format: date-time
+    type: object
+    x-pair: listOutgoingFriendsWithTimeRequest
     x-tag: Friends
     x-type: response
   matchmakingNotif:
@@ -468,10 +673,29 @@ definitions:
         type: array
         items:
           type: string
-      readyDuration:
+      duration:
         type: integer
+      # BE values: start, done, cancel, timeout, banned, rejected
       status:
         type: string
+      ticketId:
+        type: string
+      gameMode:
+        type: string
+      deployment:
+        type: string
+      clientVersion:
+        type: string
+      joinable:
+        type: boolean
+      # wire: JSON object {"data": [<ally>...]} in one text value
+      matchingAllies:
+        type: object
+        additionalProperties: true
+      region:
+        type: string
+      errorCode:
+        type: integer
     type: object
     x-tag: Matchmaking
     x-type: notification
@@ -486,6 +710,12 @@ definitions:
       sentAt:
         type: string
         format: date-time
+      sequenceID:
+        type: integer
+        format: int64
+      sequenceNumber:
+        type: integer
+        format: int64
       to:
         type: string
       topic:
@@ -508,10 +738,18 @@ definitions:
         type: string
       topic:
         type: string
+      sequenceID:
+        type: integer
+        format: int64
+      sequenceNumber:
+        type: integer
+        format: int64
     type: object
     x-tag: Notification
     x-type: notification
+  # BE-MISSING: no case in unmarshaller_request.go (REST only); may be deprecated/removed - generator owner to decide.
   offlineNotificationRequest:
+    description: Backend (justice-lobby-server 3.46.0) has no WebSocket handler; offline notifications are REST-only.
     properties:
       id:
         type: string
@@ -521,7 +759,9 @@ definitions:
     x-pair: offlineNotificationResponse
     x-tag: Notification
     x-type: request
+  # BE-MISSING: no marshaller in marshaller.go (REST only); may be deprecated/removed - generator owner to decide.
   offlineNotificationResponse:
+    description: Backend (justice-lobby-server 3.46.0) never sends this message; offline notifications are REST-only.
     properties:
       code:
         type: integer
@@ -531,18 +771,6 @@ definitions:
     x-pair: offlineNotificationRequest
     x-tag: Notification
     x-type: response
-  onlineFriends:
-    properties:
-      code:
-        type: integer
-      id:
-        type: string
-      onlineFriendIds:
-        type: array
-        items:
-          type: string
-    type: object
-    x-tag: Presence
   partyChatNotif:
     properties:
       from:
@@ -574,10 +802,10 @@ definitions:
         type: string
     required:
     - id
-    - from
-    - to
+    - from  # BE-IGNORES: backend does not read/enforce this (set server-side from the authenticated user)
+    - to  # BE-IGNORES: backend does not read/enforce this (never read from the wire)
     - payload
-    - receivedAt
+    - receivedAt  # BE-IGNORES: backend does not read/enforce this (set server-side via time.Now())
     type: object
     x-pair: partyChatResponse
     x-tag: Party
@@ -592,6 +820,16 @@ definitions:
     x-pair: partyChatRequest
     x-tag: Party
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyConnectNotif:
+    properties:
+      userID:
+        type: string
+      partyID:
+        type: string
+    type: object
+    x-tag: Party
+    x-type: notification
   partyCreateRequest:
     properties:
       id:
@@ -611,12 +849,20 @@ definitions:
       invitationToken:
         type: string
       invitees:
+        type: array
+        items:
+          type: string
+      leader:
         type: string
-      leaderId:
+      leaderID:
         type: string
       members:
+        type: array
+        items:
+          type: string
+      partyID:
         type: string
-      partyId:
+      partyCode:
         type: string
     type: object
     x-pair: partyCreateRequest
@@ -624,7 +870,7 @@ definitions:
     x-type: response
   partyDataUpdateNotif:
     properties:
-      customAttributes:
+      custom_attribute:
         type: object
         additionalProperties: true
       invitees:
@@ -642,18 +888,99 @@ definitions:
       partyId:
         type: string
       updatedAt:
-        type: string
-        format: date-time
+        type: integer
+        format: int64
+        description: Unix timestamp (integer on the wire).
     type: object
     x-tag: Party
     x-type: notification
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyDeleteCodeRequest:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: partyDeleteCodeResponse
+    x-tag: Party
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyDeleteCodeResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+    type: object
+    x-pair: partyDeleteCodeRequest
+    x-tag: Party
+    x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyDisconnectNotif:
+    properties:
+      userID:
+        type: string
+      partyID:
+        type: string
+    type: object
+    x-tag: Party
+    x-type: notification
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyGenerateCodeRequest:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: partyGenerateCodeResponse
+    x-tag: Party
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyGenerateCodeResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      partyCode:
+        type: string
+    type: object
+    x-pair: partyGenerateCodeRequest
+    x-tag: Party
+    x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyGetCodeRequest:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: partyGetCodeResponse
+    x-tag: Party
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyGetCodeResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      partyCode:
+        type: string
+    type: object
+    x-pair: partyGetCodeRequest
+    x-tag: Party
+    x-type: response
   partyGetInvitedNotif:
     properties:
       from:
         type: string
       invitationToken:
         type: string
-      partyId:
+      partyID:
         type: string
     type: object
     x-tag: Party
@@ -672,7 +999,7 @@ definitions:
     properties:
       code:
         type: integer
-      customAttributes:
+      custom_attributes:
         type: object
         additionalProperties: true
       id:
@@ -680,35 +1007,46 @@ definitions:
       invitationToken:
         type: string
       invitees:
+        type: array
+        items:
+          type: string
+      leader:
         type: string
-      leaderId:
+      leaderID:
         type: string
       members:
+        type: array
+        items:
+          type: string
+      partyID:
         type: string
-      partyId:
-        type: string
+      updatedAt:
+        type: integer
+        format: int64
     type: object
     x-pair: partyInfoRequest
     x-tag: Party
     x-type: response
   partyInviteNotif:
     properties:
-      inviteeId:
+      inviteeID:
         type: string
-      inviterId:
+      inviterID:
         type: string
+      inviteeIsConnected:
+        type: boolean
     type: object
     x-tag: Party
     x-type: notification
   partyInviteRequest:
     properties:
-      friendId:
+      friendID:
         type: string
       id:
         type: string
     required:
     - id
-    - friendId
+    - friendID
     type: object
     x-pair: partyInviteResponse
     x-tag: Party
@@ -719,13 +1057,17 @@ definitions:
         type: integer
       id:
         type: string
+      inviteeID:
+        type: string
+      inviteeIsConnected:
+        type: boolean
     type: object
     x-pair: partyInviteRequest
     x-tag: Party
     x-type: response
   partyJoinNotif:
     properties:
-      userId:
+      userID:
         type: string
     type: object
     x-tag: Party
@@ -736,11 +1078,11 @@ definitions:
         type: string
       invitationToken:
         type: string
-      partyId:
+      partyID:
         type: string
     required:
     - id
-    - partyId
+    - partyID
     - invitationToken
     type: object
     x-pair: partyJoinResponse
@@ -755,24 +1097,72 @@ definitions:
       invitationToken:
         type: string
       invitees:
+        type: array
+        items:
+          type: string
+      leader:
         type: string
-      leaderId:
+      leaderID:
         type: string
       members:
-        type: string
-      partyId:
+        type: array
+        items:
+          type: string
+      partyID:
         type: string
     type: object
     x-pair: partyJoinRequest
     x-tag: Party
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyJoinViaCodeRequest:
+    properties:
+      id:
+        type: string
+      partyCode:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: partyJoinViaCodeResponse
+    x-tag: Party
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyJoinViaCodeResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      invitationToken:
+        type: string
+      invitees:
+        type: array
+        items:
+          type: string
+      leader:
+        type: string
+      leaderID:
+        type: string
+      members:
+        type: array
+        items:
+          type: string
+      partyID:
+        type: string
+    type: object
+    x-pair: partyJoinViaCodeRequest
+    x-tag: Party
+    x-type: response
   partyKickNotif:
     properties:
-      leaderId:
+      leaderID:
         type: string
-      partyId:
+      partyID:
         type: string
-      userId:
+      userID:
+        type: string
+      leader:
         type: string
     type: object
     x-tag: Party
@@ -781,11 +1171,11 @@ definitions:
     properties:
       id:
         type: string
-      memberId:
+      memberID:
         type: string
     required:
     - id
-    - memberId
+    - memberID
     type: object
     x-pair: partyKickResponse
     x-tag: Party
@@ -796,15 +1186,21 @@ definitions:
         type: integer
       id:
         type: string
+      userID:
+        type: string
     type: object
     x-pair: partyKickRequest
     x-tag: Party
     x-type: response
   partyLeaveNotif:
     properties:
-      leaderId:
+      leaderID:
         type: string
-      userId:
+      userID:
+        type: string
+      leader:
+        type: string
+      partyID:
         type: string
     type: object
     x-tag: Party
@@ -817,7 +1213,7 @@ definitions:
         type: boolean
     required:
     - id
-    - ignoreUserRegistry
+    - ignoreUserRegistry  # BE-IGNORES: backend does not read/enforce this (unmarshalLeaveRequest reads no keys)
     type: object
     x-pair: partyLeaveResponse
     x-tag: Party
@@ -832,6 +1228,18 @@ definitions:
     x-pair: partyLeaveRequest
     x-tag: Party
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partyNotif:
+    properties:
+      sender:
+        type: string
+      topic:
+        type: string
+      payload:
+        type: string
+    type: object
+    x-tag: Party
+    x-type: notification
   partyPromoteLeaderRequest:
     properties:
       id:
@@ -854,12 +1262,18 @@ definitions:
       invitationToken:
         type: string
       invitees:
+        type: array
+        items:
+          type: string
+      leader:
         type: string
-      leaderId:
+      leaderID:
         type: string
       members:
-        type: string
-      partyId:
+        type: array
+        items:
+          type: string
+      partyID:
         type: string
     type: object
     x-pair: partyPromoteLeaderRequest
@@ -867,11 +1281,13 @@ definitions:
     x-type: response
   partyRejectNotif:
     properties:
-      leaderId:
+      leaderID:
         type: string
-      partyId:
+      partyID:
         type: string
-      userId:
+      userID:
+        type: string
+      leader:
         type: string
     type: object
     x-tag: Party
@@ -882,11 +1298,11 @@ definitions:
         type: string
       invitationToken:
         type: string
-      partyId:
+      partyID:
         type: string
     required:
     - id
-    - partyId
+    - partyID
     - invitationToken
     type: object
     x-pair: partyRejectResponse
@@ -898,13 +1314,41 @@ definitions:
         type: integer
       id:
         type: string
-      partyId:
+      partyID:
         type: string
     type: object
     x-pair: partyRejectRequest
     x-tag: Party
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partySendNotifRequest:
+    properties:
+      id:
+        type: string
+      topic:
+        type: string
+      payload:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: partySendNotifResponse
+    x-tag: Party
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  partySendNotifResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+    type: object
+    x-pair: partySendNotifRequest
+    x-tag: Party
+    x-type: response
+  # BE-MISSING: no case in unmarshaller_request.go; may be deprecated/removed - generator owner to decide.
   personalChatHistoryRequest:
+    description: Backend (justice-lobby-server 3.46.0) has no handler for this message; a request returns ErrUnexpectedType.
     properties:
       friendId:
         type: string
@@ -917,7 +1361,9 @@ definitions:
     x-pair: personalChatHistoryResponse
     x-tag: Party
     x-type: request
+  # BE-MISSING: no marshaller in marshaller.go; may be deprecated/removed - generator owner to decide.
   personalChatHistoryResponse:
+    description: Backend (justice-lobby-server 3.46.0) never sends this message.
     properties:
       chat:
         type: string
@@ -962,10 +1408,10 @@ definitions:
         type: string
     required:
     - id
-    - from
+    - from  # BE-IGNORES: backend does not read/enforce this (set server-side from the authenticated user)
     - to
     - payload
-    - receivedAt
+    - receivedAt  # BE-IGNORES: backend does not read/enforce this (set server-side via time.Now())
     type: object
     x-pair: personalChatResponse
     x-tag: Party
@@ -1029,6 +1475,8 @@ definitions:
         type: integer
       id:
         type: string
+      friendId:
+        type: string
     type: object
     x-pair: rejectFriendsRequest
     x-tag: Friends
@@ -1040,6 +1488,33 @@ definitions:
     type: object
     x-tag: Matchmaking
     x-type: notification
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  requestFriendsByPublicIDRequest:
+    properties:
+      id:
+        type: string
+      friendPublicId:
+        type: string
+    required:
+    - id
+    - friendPublicId
+    type: object
+    x-pair: requestFriendsByPublicIDResponse
+    x-tag: Friends
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  requestFriendsByPublicIDResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+      friendId:
+        type: string
+    type: object
+    x-pair: requestFriendsByPublicIDRequest
+    x-tag: Friends
+    x-type: response
   requestFriendsNotif:
     properties:
       friendId:
@@ -1065,6 +1540,8 @@ definitions:
       code:
         type: integer
       id:
+        type: string
+      friendId:
         type: string
     type: object
     x-pair: requestFriendsRequest
@@ -1128,6 +1605,40 @@ definitions:
     x-pair: setReadyConsentRequest
     x-tag: Matchmaking
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  setRejectConsentNotif:
+    properties:
+      matchId:
+        type: string
+      userId:
+        type: string
+    type: object
+    x-tag: Matchmaking
+    x-type: notification
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  setRejectConsentRequest:
+    properties:
+      id:
+        type: string
+      matchId:
+        type: string
+    required:
+    - id
+    type: object
+    x-pair: setRejectConsentResponse
+    x-tag: Matchmaking
+    x-type: request
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  setRejectConsentResponse:
+    properties:
+      code:
+        type: integer
+      id:
+        type: string
+    type: object
+    x-pair: setRejectConsentRequest
+    x-tag: Matchmaking
+    x-type: response
   setSessionAttributeRequest:
     properties:
       id:
@@ -1161,14 +1672,17 @@ definitions:
     properties:
       activity:
         type: string
+      # BE values: offline, online, busy, invisible, away
       availability:
-        type: integer
+        type: string
       id:
+        type: string
+      platform:
         type: string
     required:
     - id
-    - availability
-    - activity
+    - availability  # BE-IGNORES: backend does not read/enforce this (read, but not validated)
+    - activity  # BE-IGNORES: backend does not read/enforce this (read, but not validated)
     type: object
     x-pair: setUserStatusResponse
     x-tag: Presence
@@ -1196,6 +1710,8 @@ definitions:
         type: string
       message:
         type: string
+      id:
+        type: string
     type: object
     x-tag: Signaling
     x-type: notification
@@ -1214,13 +1730,21 @@ definitions:
         type: integer
       tempParty:
         type: string
+      ticketId:
+        type: string
+      serverName:
+        type: string
+      clientVersion:
+        type: string
+      latencies:
+        type: string
     required:
     - id
     - gameMode
-    - priority
-    - partyAttributes
-    - tempParty
-    - extraAttributes
+    - priority  # BE-IGNORES: backend does not read/enforce this (field exists but is never populated from wire)
+    - partyAttributes  # BE-IGNORES: backend does not read/enforce this (read, but optional: empty value accepted)
+    - tempParty  # BE-IGNORES: backend does not read/enforce this (read, but optional: empty value accepted)
+    - extraAttributes  # BE-IGNORES: backend does not read/enforce this (read, but optional: empty value accepted)
     type: object
     x-pair: startMatchmakingResponse
     x-tag: Matchmaking
@@ -1231,10 +1755,25 @@ definitions:
         type: integer
       id:
         type: string
+      ticketId:
+        type: string
+      message:
+        type: string
     type: object
     x-pair: startMatchmakingRequest
     x-tag: Matchmaking
     x-type: response
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  systemComponentsStatus:
+    properties:
+      # wire: `components: {"chat":true, ...}` object literal in one text value
+      components:
+        type: object
+        additionalProperties:
+          type: boolean
+    type: object
+    x-tag: Server Messages
+    x-type: notification
   unblockPlayerNotif:
     properties:
       unblockedUserId:
@@ -1300,13 +1839,33 @@ definitions:
         type: integer
       id:
         type: string
+      friendId:
+        type: string
     type: object
     x-pair: unfriendRequest
     x-tag: Friends
     x-type: response
   userBannedNotification:
+    properties:
+      id:
+        type: string
+      code:
+        type: integer
+      userId:
+        type: string
+      namespace:
+        type: string
+      ban:
+        type: string
+      reason:
+        type: string
+      endDate:
+        type: string
+      enable:
+        type: boolean
     type: object
     x-tag: Channel Chat
+    x-type: notification
   userMetricRequest:
     properties:
       id:
@@ -1333,13 +1892,285 @@ definitions:
     properties:
       activity:
         type: string
+      # BE values: offline, online, busy, invisible, away
       availability:
-        type: integer
+        type: string
       lastSeenAt:
         type: string
-        format: date-time
-      userId:
+      platform:
+        type: string
+      userID:
         type: string
     type: object
     x-tag: Presence
     x-type: notification
+  # BE-ONLY: exists in justice-lobby-server but was missing from this spec; may be deprecated/internal (CLAUDE.md marks party, chat, matchmaking as deprecated) - generator owner to decide.
+  userUnbannedNotification:
+    properties:
+      id:
+        type: string
+      code:
+        type: integer
+      userId:
+        type: string
+      ban:
+        type: string
+      reason:
+        type: string
+      endDate:
+        type: string
+      enable:
+        type: boolean
+    type: object
+    x-tag: Channel Chat
+    x-type: notification
+
+  # ── Session V2 notifications (delivered inside messageSessionNotif.payload,
+  #    Base64-encoded JSON, dispatched on the .topic field) ────────────────────
+
+  sessionV2MemberData:
+    properties:
+      ID:
+        type: string
+      Status:
+        type: string
+      StatusV2:
+        type: string
+      UpdatedAt:
+        type: string
+        format: date-time
+      PlatformID:
+        type: string
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif-model
+
+  sessionV2PartyInvited:
+    properties:
+      PartyID:
+        type: string
+      SenderID:
+        type: string
+      Code:
+        type: string
+      ExpiredAt:
+        type: string
+        format: date-time
+      Metadata:
+        type: object
+        additionalProperties:
+          type: string
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyInvited
+
+  sessionV2PartyJoined:
+    properties:
+      PartyID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyJoined
+
+  sessionV2PartyMembersChanged:
+    properties:
+      JoinerID:
+        type: string
+      LeaderID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyMembersChanged
+
+  sessionV2PartyRejected:
+    properties:
+      PartyID:
+        type: string
+      RejectedID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyRejected
+
+  sessionV2PartyCancelled:
+    properties:
+      PartyID:
+        type: string
+      CancelledUserIDs:
+        type: array
+        items:
+          type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyCancelled
+
+  sessionV2PartyKicked:
+    properties:
+      PartyID:
+        type: string
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyKicked
+
+  sessionV2PartyUpdated:
+    properties:
+      ID:
+        type: string
+      Namespace:
+        type: string
+      LeaderID:
+        type: string
+      ConfigurationName:
+        type: string
+      CreatedBy:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+      Attributes:
+        type: object
+        additionalProperties: true
+      CreatedAt:
+        type: string
+        format: date-time
+      UpdatedAt:
+        type: string
+        format: date-time
+      Version:
+        type: integer
+        format: int32
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnPartyUpdated
+
+  sessionV2GameInvited:
+    properties:
+      SessionID:
+        type: string
+      SenderID:
+        type: string
+      ExpiredAt:
+        type: string
+        format: date-time
+      Metadata:
+        type: object
+        additionalProperties:
+          type: string
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnSessionInvited
+
+  sessionV2GameJoined:
+    properties:
+      SessionID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnSessionJoined
+
+  sessionV2GameKicked:
+    properties:
+      SessionID:
+        type: string
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnSessionKicked
+
+  sessionV2GameRejected:
+    properties:
+      SessionID:
+        type: string
+      RejectedID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnSessionRejected
+
+  sessionV2GameMembersChanged:
+    properties:
+      JoinerID:
+        type: string
+      LeaderID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnSessionMembersChanged
+
+  sessionV2GameUpdated:
+    properties:
+      ID:
+        type: string
+      Namespace:
+        type: string
+      LeaderID:
+        type: string
+      Members:
+        type: array
+        items:
+          $ref: '#/definitions/sessionV2MemberData'
+      Attributes:
+        type: object
+        additionalProperties: true
+      CreatedAt:
+        type: string
+        format: date-time
+      UpdatedAt:
+        type: string
+        format: date-time
+      Version:
+        type: integer
+        format: int32
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnGameSessionUpdated
+
+  sessionV2GameEnded:
+    properties:
+      SessionID:
+        type: string
+    type: object
+    x-tag: SessionV2
+    x-type: session-notif
+    x-wire-key: OnSessionEnded
